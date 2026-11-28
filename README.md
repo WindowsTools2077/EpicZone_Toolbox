@@ -27,7 +27,7 @@ irm "https://raw.githubusercontent.com/WindowsTools2077/EpicZone_Toolbox/main/ru
 OR
 
 ```powershell
-irm "https://is.gd/EpiczoneTool" | iex
+irm "https://tinyurl.com/EpiczoneTool" | iex
 ```
 
 It downloads the newest version, asks for administrator rights once and opens the toolbox on top of all windows.
