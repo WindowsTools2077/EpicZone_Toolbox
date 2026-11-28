@@ -1,4 +1,4 @@
-# EPICZONE TOOLBOX <3 - one-line launcher:  irm https://raw.githubusercontent.com/WindowsTools2077/EpicZoneToolbox/main/run.ps1 | iex
+# EPICZONE TOOLBOX <3 - one-line launcher:  irm https://raw.githubusercontent.com/WindowsTools2077/EpicZone_Toolbox/main/run.ps1 | iex
 # Downloads the toolbox to a temp folder, runs it as admin, and deletes the download when the toolbox is closed.
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
