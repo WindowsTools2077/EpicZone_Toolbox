@@ -2,7 +2,7 @@
 # Downloads the toolbox to a temp folder, runs it as admin, and deletes the download when the toolbox is closed.
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$url = 'https://raw.githubusercontent.com/WindowsTools2077/EpicZoneToolbox/main/EpicZoneToolbox.ps1'
+$url = 'https://raw.githubusercontent.com/WindowsTools2077/EpicZone_Toolbox/main/EpicZoneToolbox.ps1'
 $dir = Join-Path $env:TEMP ('EpicZoneToolbox_run_' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 $ps1 = Join-Path $dir 'EpicZoneToolbox.ps1'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
