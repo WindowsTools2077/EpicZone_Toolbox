@@ -22,12 +22,11 @@
 Open **PowerShell** and paste one line (just like CTT):
 
 ```powershell
-irm "https://raw.githubusercontent.com/YOUR_USER/EpicZoneToolbox/main/run.ps1" | iex
+irm "https://raw.githubusercontent.com/WindowsTools2077/EpicZoneToolbox/main/run.ps1" | iex
 ```
 
 It downloads the newest version, asks for administrator rights once and opens the toolbox on top of all windows.
 
-> 🔁 Replace `YOUR_USER` with your GitHub name (here and inside `run.ps1`).
 
 ### 💿 Or install it like a normal app
 
