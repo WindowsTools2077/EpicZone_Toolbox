@@ -22,7 +22,7 @@
 Open **PowerShell** and paste one line:
 
 ```powershell
-irm "https://raw.githubusercontent.com/WindowsTools2077/EpicZoneToolbox/main/run.ps1" | iex
+irm "https://raw.githubusercontent.com/WindowsTools2077/EpicZone_Toolbox/main/run.ps1" | iex
 ```
 OR
 
