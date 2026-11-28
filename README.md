@@ -149,6 +149,6 @@ Download `EpicZoneToolbox.ps1`, right-click it → **Run with PowerShell**.
 ## ❤️ Credits
 
 Made by **EpicZone**. Third-party tools launched from **TOOLS**:
-[Chris Titus WinUtil](https://christitus.com) · [Win11Debloat](https://github.com/Raphire/Win11Debloat) · [Scoop](https://scoop.sh)
+[Chris Titus WinUtil](https://christitus.com) · [Win11Debloat](https://github.com/Raphire/Win11Debloat) · [Scoop](https://scoop.sh) . [Microsoft Activation Scripts](https://github.com/massgravel/Microsoft-Activation-Scripts)
 
 <p align="center"><sub>EPICZONE TOOLBOX &lt;3 &mdash; if it helped you, leave a ⭐</sub></p>
