@@ -1,2 +1,154 @@
-# EpicZone_Toolbox
-Your Tight Toolbox that got most of windows user needs :3
+<p align="center">
+  <img src="assets/logo.png" width="110" alt="EpicZone Toolbox logo">
+</p>
+
+<h1 align="center">EPICZONE TOOLBOX &lt;3</h1>
+
+<p align="center">
+  <b>Windows tweaks, debloat, driver checks, app installs and handy tools &mdash; in one dark, fast app.</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white" alt="PowerShell 5.1">
+  <img src="https://img.shields.io/badge/Runs%20as-Administrator-9b59ff" alt="Runs as administrator">
+  <img src="https://img.shields.io/badge/Installer-.exe-ffd24f" alt="Installer exe">
+</p>
+
+---
+
+## 🚀 Quick start
+
+Open **PowerShell** and paste one line (just like CTT):
+
+```powershell
+irm "https://raw.githubusercontent.com/YOUR_USER/EpicZoneToolbox/main/run.ps1" | iex
+```
+
+It downloads the newest version, asks for administrator rights once and opens the toolbox on top of all windows.
+
+> 🔁 Replace `YOUR_USER` with your GitHub name (here and inside `run.ps1`).
+
+### 💿 Or install it like a normal app
+
+1. Download **`EpicZoneToolbox_Setup.exe`** from the [Releases](../../releases) page.
+2. Run it, press **INSTALL**.
+3. It installs to `C:\Program Files\EpicZoneToolbox` and adds a **Start Menu** and a **Desktop** shortcut.
+4. The app is a real **`EpicZoneToolbox.exe`**, so it shows its own icon on the taskbar and you can **pin it**.
+
+> Windows SmartScreen may warn about a new unsigned file: click **More info → Run anyway**.
+
+### 📄 Or run the script by hand
+
+Download `EpicZoneToolbox.ps1`, right-click it → **Run with PowerShell**.
+
+---
+
+## ✨ What is inside
+
+| | Tab | What it does |
+|:--:|---|---|
+| 🏠 | **HOME** | Live dashboard: CPU, RAM, disk and temperature |
+| 🌐 | **NETWORK** | Network tweaks with a one-click **reset to stock** |
+| 🖱️ | **MOUSE** | Mouse tweaks |
+| ⌨️ | **KEYBOARD** | Keyboard tweaks (sticky keys / filter keys popups and more) |
+| 🪟 | **WINDOWS** | Gaming, processor, background, Windows Update, security and theme tweaks, **Debloat**, NVIDIA profile import |
+| 🎁 | **TWITCH** | Giveaway: read chat names (anonymous, read-only) |
+| 📦 | **DOWNLOAD** | Install apps with a queue, update check, GPU driver checks (NVIDIA / Intel / AMD), live search |
+| 🗑️ | **UNINSTALL** | Remove normal programs and Windows (UWP) apps |
+| 🎮 | **GPU ASSIGN** | Choose which graphics card each app uses |
+| 🧰 | **TOOLS** | Right-click helpers, Arabic paste, Genshin skipper, external scripts |
+
+<details>
+<summary><b>🪟 WINDOWS tab in detail</b></summary>
+
+<br>
+
+- **Tick-box tweaks** &rarr; apply with **RUN SELECTED**, revert with **UNDO SELECTED**
+- **Instant switches** (applied the moment you click), grouped by topic:
+  - 🎮 **Gaming**: Game Mode, Xbox Game Bar, Fullscreen Optimizations, windowed-game optimizations, Variable Refresh Rate, Hardware GPU Scheduling (HAGS), MPO, GPU priority
+  - ⚙️ **Processor**: System responsiveness, CPU priority for gaming, Ultimate Performance plan
+  - 🔔 **Background**: toast notifications, background apps, Fast Startup
+  - 🔄 **Windows Update**: block driver installs, pause updates until 2050
+  - 🔒 **Security**: UAC level, Defender real-time protection
+  - 🎨 **Theme**: black theme (dark, no transparency)
+- 🧹 **Debloat** in three levels (**Standard / Strict / Advanced**). A **restore point is created first**.
+- 🟩 **NVIDIA GPU profile**: imports a `.nip` profile with NVIDIA Profile Inspector.
+
+</details>
+
+<details>
+<summary><b>🧰 TOOLS tab in detail</b></summary>
+
+<br>
+
+- 🪟 **Window Transparency**: pick which programs get see-through windows
+- 🚀 **Easy Upload** (right-click any file): BuzzHeavier, Gofile, ZeroFS. Every upload opens in its own window.
+- 📁 **Add to a folder** (right-click): select files, type a name, they are moved into a new folder. The popup opens instantly.
+- 📋 **Pastebin uploader**: right-click a text file → upload (save your API key first)
+- 🔤 **Arabic Paste**: for old apps that cannot shape Arabic text (old Photoshop...). Copy, press the shortcut, paste.
+- ⚔️ **Genshin Story Skipper**: press the trigger key in Genshin Impact, put the cursor on the dialogue choices and it auto-clicks. Stop with the same key, left/right click, Shift or Alt. Gets its own tray icon and a desktop shortcut.
+- 🔗 **External scripts** (open in their own PowerShell window, hover a button to see what it does):
+  - **CTT Tweaks** and **CTT Experimental** (WinUtil)
+  - **Win11Debloat**
+  - **Scoop** (runs as normal user, not admin)
+
+</details>
+
+<details>
+<summary><b>🎛️ App features</b></summary>
+
+<br>
+
+- 🎨 Themes (Original, AMOLED and more) and a sidebar with colored icons that can shrink to icons only
+- 📌 **Pin on top** of all windows, app **scale**, tray icon and *minimize to tray*
+- 🌀 Instant splash screen and smooth scrolling
+- 🧵 Heavy work runs in the background, so the window never freezes
+- ✅ Downloads are checked with **SHA-256**
+
+</details>
+
+---
+
+## 📋 Requirements
+
+- 🪟 Windows **10 or 11**
+- 🟦 **Windows PowerShell 5.1** (already built into Windows)
+- 🔑 **Administrator** rights (the app asks by itself)
+- 🌍 Internet only for downloads, driver checks and the one-line start
+
+---
+
+## 🛡️ Good to know
+
+- Many tweaks change Windows settings. **Read what you tick**, and keep the restore point option on before a debloat.
+- Tweaks from the tick-box list can be reverted with **UNDO SELECTED**.
+- The external scripts in **TOOLS** are third-party projects that run straight from the internet. Only run what you trust.
+- Use everything at your own risk.
+
+---
+
+## 🗂️ Files in this repo
+
+| File | Purpose |
+|---|---|
+| `EpicZoneToolbox.ps1` | The app itself |
+| `run.ps1` | The one-line launcher used by `irm ... \| iex` |
+| `EpicZoneToolbox.exe` | Launcher that runs the app as its own taskbar app |
+| `EpicZoneToolbox_Setup.exe` | Installer (Program Files + shortcuts + uninstall entry) |
+| `assets/` | Logo |
+
+---
+
+## 🗑️ Uninstall
+
+**Settings → Apps → Installed apps → EPICZONE TOOLBOX &lt;3 → Uninstall**, or run the setup again and press **UNINSTALL**.
+
+---
+
+## ❤️ Credits
+
+Made by **EpicZone**. Third-party tools launched from **TOOLS**:
+[Chris Titus WinUtil](https://christitus.com) · [Win11Debloat](https://github.com/Raphire/Win11Debloat) · [Scoop](https://scoop.sh)
+
+<p align="center"><sub>EPICZONE TOOLBOX &lt;3 &mdash; if it helped you, leave a ⭐</sub></p>
