@@ -92,6 +92,7 @@ Download `EpicZoneToolbox.ps1`, right-click it → **Run with PowerShell**.
   - **CTT Tweaks** and **CTT Experimental** (WinUtil)
   - **Win11Debloat**
   - **Scoop** (runs as normal user, not admin)
+  - **Microsoft Activation Scripts** 
 
 </details>
 
