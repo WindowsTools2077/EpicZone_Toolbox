@@ -19,10 +19,15 @@
 
 ## 🚀 Quick start
 
-Open **PowerShell** and paste one line (just like CTT):
+Open **PowerShell** and paste one line:
 
 ```powershell
 irm "https://raw.githubusercontent.com/WindowsTools2077/EpicZoneToolbox/main/run.ps1" | iex
+```
+OR
+
+```powershell
+irm "https://is.gd/EpiczoneToolbox" | iex
 ```
 
 It downloads the newest version, asks for administrator rights once and opens the toolbox on top of all windows.
