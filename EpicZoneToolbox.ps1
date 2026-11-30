@@ -1,6 +1,9 @@
 #requires -Version 5.1
 # EPICZONE TOOLBOX <3 - tweaks + Twitch giveaway names in one app. ASCII only on purpose (PowerShell 5.1 reads BOM-less files as ANSI)
 $Dir = Split-Path -Parent $PSCommandPath
+$script:TbVer = '1.1'
+$script:RepoUrl = 'https://github.com/WindowsTools2077/EpicZone_Toolbox'
+try { Remove-Item -LiteralPath (Join-Path $Dir '.restart') -Force -ErrorAction SilentlyContinue } catch {}
 function Get-SelfLaunch { $x = Join-Path $Dir 'EpicZoneToolbox.exe'; if (Test-Path -LiteralPath $x) { '"' + $x + '"' } else { 'powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $PSCommandPath + '"' } }
 $LogDir = Join-Path $env:LOCALAPPDATA 'EpicZoneToolbox'
 $Log = Join-Path $LogDir 'app.log'
@@ -82,6 +85,12 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
     Start-Process "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$PSCommandPath`""
     exit
 }
+# private download folder (installers are run elevated from here, so normal programs must not be able to swap a file): Administrators / SYSTEM write, users read only
+try {
+    $ezDl = Join-Path $env:ProgramData 'EpicZoneToolbox\dl'
+    New-Item -ItemType Directory -Force -Path $ezDl | Out-Null
+    & icacls.exe $ezDl '/inheritance:r' '/grant:r' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' 2>&1 | Out-Null
+} catch {}
 function Close-Splash {
     if (-not $script:splashPs) { return }
     $script:syncSplash.Close = $true
@@ -2208,12 +2217,16 @@ $xaml = @'
       <Grid x:Name="TitleBar" Grid.Row="0" Grid.ColumnSpan="2" Background="Transparent">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Image x:Name="Logo" Width="50" Height="50" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-          <TextBlock x:Name="TitleTxt" Text="EPICZONE TOOLBOX &lt;3" Foreground="#FFE9A6" FontWeight="Bold" FontSize="13" VerticalAlignment="Center">
-            <TextBlock.Effect><DropShadowEffect Color="#FFD24F" BlurRadius="10" ShadowDepth="0"/></TextBlock.Effect>
-          </TextBlock>
-          <Grid x:Name="TitleArt" Visibility="Collapsed" VerticalAlignment="Center"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="TitleTxt" Text="EPICZONE TOOLBOX &lt;3" Foreground="#FFE9A6" FontWeight="Bold" FontSize="13" VerticalAlignment="Center">
+              <TextBlock.Effect><DropShadowEffect Color="#FFD24F" BlurRadius="10" ShadowDepth="0"/></TextBlock.Effect>
+            </TextBlock>
+            <Grid x:Name="TitleArt" Visibility="Collapsed" VerticalAlignment="Center"/>
+            <TextBlock x:Name="VerTxt" Text="v1.1" Foreground="#B9A56A" FontSize="10" Margin="1,1,0,0" Opacity="0.85"/>
+          </StackPanel>
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="BtnUpd" Style="{StaticResource Ghost}" FontFamily="Segoe MDL2 Assets" FontSize="13" Content="&#xE895;" ToolTip="Check for a new version of the toolbox"/>
           <Button x:Name="BtnPin" Style="{StaticResource Ghost}" FontFamily="Segoe MDL2 Assets" FontSize="13" Content="&#xE718;" ToolTip="Pin on top of all windows"/>
           <Button x:Name="BtnSide" Style="{StaticResource Ghost}" FontFamily="Segoe MDL2 Assets" FontSize="13" Content="&#xE700;" ToolTip="Tabs on the left side (icons) / on top"/>
           <Button x:Name="BtnSettings" Style="{StaticResource Ghost}" FontFamily="Segoe MDL2 Assets" FontSize="13" Content="&#xE713;"/>
@@ -2541,6 +2554,7 @@ $xaml = @'
                 <TextBlock x:Name="JunkTxt" Style="{StaticResource Lbl}" FontSize="9" Foreground="#8A8A99" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" Text="Temp, prefetch, caches, dumps"/>
               </StackPanel>
             </UniformGrid>
+            <StackPanel x:Name="SetLinks" Margin="0,12,0,0"/>
             <TextBlock x:Name="SetMsg" Style="{StaticResource Lbl}" FontSize="10" Foreground="#9A9AAA" TextWrapping="Wrap" Margin="0,10,0,0"/>
             <Button x:Name="BtnSetDone" Style="{StaticResource GlowN}" Content="DONE" Margin="0,12,0,0"/>
           </StackPanel>
@@ -2726,7 +2740,7 @@ try {
 } catch {}
 if (-not $iconSet) { $win.Icon = New-IconBitmap 64 }
 $c = @{}
-'MainBorder','TabTools','PanelTools','ToolsStack','TabHome','PanelHome','HomeStack','SideBar','SideStack','BtnSide','SwSide','Logo','TitleTxt','TitleArt','TabNet','TabMouse','TabKeys','TabWin','TabGive','TweakScroll','PanelNet','PanelMouse','PanelKeys','PanelWin','PanelGive','BtnUsbMod','BtnMq50','BtnMq100','BtnMq200','BtnMReset','BtnKeyRep','BtnKq50','BtnKq100','BtnKq200','BtnKReset','WinCards','BtnUsbSusp','BtnCdp','BtnTimer','BtnIgpu','TitleBar','BtnMin','BtnClose','Status','NicTxt','BtnLow','BtnBal','BtnHigh','SUp','UpTxt','BtnApply','BtnReset','Target','BtnTest','Res','Msg','GChannel','GKeyword','GRecentBox','GRecent','GBtnClearRecent','GBtnStart','GBtnCopy','GBtnSave','GBtnReset','GDot','GStatus','GCount','GNames','GEmpty','GMsg','GlowBorder','BtnSettings','BtnPin','BtnSticky','SettingsPanel','MemTxt','SwTray','SwCloseTray','SwTop','SwStartup','BtnRestorePt','BtnFreeMem','BtnOpenLogs','BtnRestart','SetMsg','BtnSetDone','TabWing','PanelWing','AppGrid','BtnWgCheck','BtnWgUpAll','BtnNv','BtnNvOpen','BtnIntel','BtnIntelOpen','WgStatus','WgStop','WgPct','WgBar','WgLogScroll','WgLog','WgHint','WgPageTxt','BtnWgPage','WgPages','WgPage1','WgPage2','WgTx1','WgTx2','AppGrid2','BtnWgInst','BtnWgClr','WgSearch','WgSearchHint','WgSearchClr','BtnChocoSearch','ChocoResBox','ChocoResHdr','ChocoGrid','WgNoMatch','WgAppRow','WgAppTxt','WgAppPct','WgAppBar','BtnShader','ShaderTxt','BtnJunk','JunkTxt','TabUn','WgView','UnView','WgIcons','RotCheck','TrUp','BtnAmd','BtnAmdOpen','BtnNetStock','SwPerf','SwThemeO','SwThemeA','SwThemeF','SwThemeV','SwThemeN','TabGpu','TabScroll','PanelGpu','BtnGaBrowse','BtnGaPick','GaSel','BtnGaAuto','BtnGaIgpu','BtnGaDgpu','BtnGaApply','GaList','GaMsg','UnSearch','UnSearchHint','UnSearchClr','BtnUnGo','BtnUnClr','BtnUnRef','UnStack','UnNote' | ForEach-Object { $c[$_] = $win.FindName($_) }
+'MainBorder','TabTools','PanelTools','ToolsStack','TabHome','PanelHome','HomeStack','SideBar','SideStack','BtnSide','SwSide','Logo','TitleTxt','TitleArt','TabNet','TabMouse','TabKeys','TabWin','TabGive','TweakScroll','PanelNet','PanelMouse','PanelKeys','PanelWin','PanelGive','BtnUsbMod','BtnMq50','BtnMq100','BtnMq200','BtnMReset','BtnKeyRep','BtnKq50','BtnKq100','BtnKq200','BtnKReset','WinCards','BtnUsbSusp','BtnCdp','BtnTimer','BtnIgpu','TitleBar','BtnMin','BtnClose','Status','NicTxt','BtnLow','BtnBal','BtnHigh','SUp','UpTxt','BtnApply','BtnReset','Target','BtnTest','Res','Msg','GChannel','GKeyword','GRecentBox','GRecent','GBtnClearRecent','GBtnStart','GBtnCopy','GBtnSave','GBtnReset','GDot','GStatus','GCount','GNames','GEmpty','GMsg','GlowBorder','BtnSettings','BtnPin','BtnSticky','SettingsPanel','MemTxt','SwTray','SwCloseTray','SwTop','SwStartup','BtnRestorePt','BtnFreeMem','BtnOpenLogs','BtnRestart','SetMsg','BtnSetDone','TabWing','PanelWing','AppGrid','BtnWgCheck','BtnWgUpAll','BtnNv','BtnNvOpen','BtnIntel','BtnIntelOpen','WgStatus','WgStop','WgPct','WgBar','WgLogScroll','WgLog','WgHint','WgPageTxt','BtnWgPage','WgPages','WgPage1','WgPage2','WgTx1','WgTx2','AppGrid2','BtnWgInst','BtnWgClr','WgSearch','WgSearchHint','WgSearchClr','BtnChocoSearch','ChocoResBox','ChocoResHdr','ChocoGrid','WgNoMatch','WgAppRow','WgAppTxt','WgAppPct','WgAppBar','BtnShader','ShaderTxt','BtnJunk','JunkTxt','TabUn','WgView','UnView','WgIcons','RotCheck','TrUp','BtnAmd','BtnAmdOpen','BtnNetStock','SwPerf','SwThemeO','SwThemeA','SwThemeF','SwThemeV','SwThemeN','TabGpu','TabScroll','PanelGpu','BtnGaBrowse','BtnGaPick','GaSel','BtnGaAuto','BtnGaIgpu','BtnGaDgpu','BtnGaApply','GaList','GaMsg','UnSearch','UnSearchHint','UnSearchClr','BtnUnGo','BtnUnClr','BtnUnRef','UnStack','UnNote','BtnUpd','VerTxt','SetLinks' | ForEach-Object { $c[$_] = $win.FindName($_) }
 $c.Logo.Source = $win.Icon
 if ($script:Perf) {
     function Set-PerfRgn {
@@ -3396,7 +3410,7 @@ try {
     $as = @($pick.assets | Where-Object { $_.name -match '\.exe$' })[0]
     if (-not $as) { $as = @($pick.assets | Where-Object { $_.name -match '\.zip$' })[0] }
     if (-not $as) { throw 'no download file in the release' }
-    $dir = Join-Path $env:TEMP 'EZ_DefRemover'; New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $dir = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_DefRemover'; New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $f = Join-Path $dir $as.name
     Invoke-WebRequest -Uri $as.browser_download_url -OutFile $f -UseBasicParsing -Headers $h
     if ($f -like '*.zip') { Expand-Archive -LiteralPath $f -DestinationPath $dir -Force; $f = (Get-ChildItem -LiteralPath $dir -Recurse -Include *.exe | Select-Object -First 1).FullName }
@@ -3619,221 +3633,208 @@ $WinToggles = @(
 # ---- Easy Upload / Pastebin: installed like their Setup.bat (files + right-click entries) ----
 $script:Emb = @{}
 $script:Emb['eu.ps1'] = @'
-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
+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
 '@
 $script:Emb['eu.vbs'] = @'
-H4sIAEGkBWsC/3VRwU7jMBC95ytGPkAjJRHluCqVgKUCCbFdUsSFi5tMayPXjjzjllZ8/E7SLtrDMoexZt6b5/HzOdxp2sNL54Ju
-wenkG4MRSiDWkQnYIKQBlO7OsgEfoAmegkOpfRt22Tkk0mv8ATtqou34JFNtlwSTZTocDOqtxfi5Divr8POAMaxoCmrSl1MlAqf4
-j0CniXFpffbTbkAXQKaA1sYCmk1bCMomq5FBwxW81sN0dR3XaYOeKXtYga5uQ/IMExjDwqD/Yv1OlodRMjJ7G1Ez/lq+Y8Mj9ZdT
-G3RO5ZlcKJxHXPHoCxqOWXLuSW+wgAdfc3zG7bcE9abyPJOtRUl1YYeRevUKPxDKpzCPgzlQ3n1gk9gGPw/ONnu42YsFBGW9uIby
-dXC85r0w723bynvKWT+mlIKz3hjJqv/S449WHY0FKWuMW9sITWA9usj/dWZ6BZdHa47L9VlEoJyLuSdhPRrnfVMiI1M9J3/0/6KA
-mXaE2R+GIwpeSAIAAA==
+H4sIAAAAAAAC/41VbW/TMBD+Pmn/4WQJSFAabfAFoW1S6QtM6rbSFu3LJOQll8aQ2Knt9GXix3O203XAQERqWvvuOT/33Pn6Ckbc7OBLUymeQ8VbmZWooQfG
+cm0N2BKh9Uba3QhbglSQKWlUhbSWudocH72C1vAlvoeNybRobBcnXd8bOLtvHx5K5GuB+sdSFaLCHw+oVWEugJ255QVzEbrnmQgFN/a/whA8qsSytFLI5XtQ
+DUoDQvocGo29Ddc15nDPs+9LrVqZQ6mMjf99es6xVhL+64m8aL+f1x0yFDXwBEyZQGFUArnQCWR1Tkv/k1dijQms3EYClj6NOT6aowUO53A798zSvl62NUpL
+pssCeDqgPEgdOIVFifLR7XMrbACbktADjdzizf03zGzE9k7zEquKxcGPOP3hGPxIzHRMAs93xmIdbA5FrAkxwcJGjxH917itqmteUzKXcm71DNd/dWB3LKZQ
+jaFIrFEb1MaRSnGL0LtWU+0rDb3RFrPWCiWnqhLZDj7sGm4M9OaLPvRufRvO7Y48P4k8Jx16jjAwxuClE5rezPV5aPO0Madk8gpOBtxgxKOTOHYUQrUZ3Ojf
+La4LmRf5+Ah8yWjXlOlo23CZj+RaaCVdZShjUsxE7MXkZtCf9KfTYX/Rf8FiR+LuwGJMAe+YC7bKKVTR0VyFPaJ2rXxV0rGq6PKNtsJYEzm3ONTa2UK9gkew
+/Qu8yv8GJYsD+h58Qsav93yeFaRPt2jfhRfn8PZRIYAZ6aJq8YBhWRCIMn0JM2wqnmE0IKWihahRx9QICaPX16DSV1e2S2mjGUV/Dacn7okPYfYR6I6wtMMF
+q+tk61wOGS5wa103RIULndq6IcRCtxjeHdAW6a0WFidCIvDo9PntN4ftQaXMPjM660qt0ffc01PCb40rL+GIkrksntQn8gUiUFcer3bsJR0S8aEoiogZ5udF
++hFDFsEpdQ4TqsCVykUhkIbGtdrENAjedSWm1py1kmaI4wC9YWjsBE4SGPMqUP91Wuz50UwiAffAOeq1yOgu0dLV/pe5QxV/E44LIPf2qCmnf4pw/ZyYbtPf
+uI6VH3sHJj8BeKkeP4UGAAA=
 '@
 $script:Emb['pb.ps1'] = @'
 H4sIAAAAAAAC/+V9e3vbNrL3//4UPK7eitpYtCQnbhInPetr463t+LHsZnucrA8l0RZridQhJV829Xc/vxlcCIKkLLvtnu7z2nFEgcAAGAwGg5nBYOIn/thd
@@ -4006,16 +4007,40 @@ function Put-Emb([string]$dir, [string]$key, [string]$file) {
 $script:EuReg = 'Software\Classes\*\shell\Epiczone'
 $script:EuHosts = @{ buzzheavier = @('1buzz', 'BuzzHeavier'); gofile = @('2gofile', 'Gofile'); zerofs = @('3zerofs', 'ZeroFS') }
 function Test-EuHost([string]$svc) { $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($script:EuReg + '\shell\' + $script:EuHosts[$svc][0]); if ($k) { $k.Close(); $true } else { $false } }
-function Set-EuHost([string]$svc, [bool]$on) {
+function Get-EuVbs { foreach ($base in @($env:ProgramFiles, (Join-Path $env:LOCALAPPDATA 'Programs'))) { $f = Join-Path (Join-Path $base 'Easy Upload') 'launch.vbs'; if (Test-Path -LiteralPath $f) { return $f } }; '' }
+function Test-EuFast([string]$svc) {
+    $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($script:EuReg + '\shell\' + $script:EuHosts[$svc][0] + '\command')
+    if (-not $k) { return $false }
+    $v = [string]$k.GetValue(''); $k.Close(); ($v -like '*launch.vbs" fast *')
+}
+function Update-EuRun {
+    $any = $false; foreach ($sv in @($script:EuHosts.Keys)) { if ((Test-EuHost $sv) -and (Test-EuFast $sv)) { $any = $true } }
+    $rk = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Microsoft\Windows\CurrentVersion\Run')
+    $vb = Get-EuVbs
+    if ($any -and $vb) { $rk.SetValue('EpicZoneEasyUploadFast', ('wscript.exe "' + $vb + '" daemon')) } else { try { $rk.DeleteValue('EpicZoneEasyUploadFast', $false) } catch {} }
+    $rk.Close()
+    if ($any -and $vb) { try { Start-Process -FilePath 'wscript.exe' -ArgumentList ('"' + $vb + '" daemon') -WindowStyle Hidden } catch {} }
+}
+function Set-EuFast([string]$svc, [bool]$fast) {
+    if (-not (Test-EuHost $svc)) { Set-EuHost $svc $true $fast; return }
+    $vb = Get-EuVbs; if (-not $vb) { return }
+    $h = $script:EuHosts[$svc]
+    $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($script:EuReg + '\shell\' + $h[0] + '\command')
+    $k.SetValue('', ('wscript.exe "' + $vb + '" ' + $(if ($fast) { 'fast ' } else { '' }) + $svc + ' "%1"')); $k.Close()
+    Update-EuRun
+}
+function Set-EuHost([string]$svc, [bool]$on, [bool]$fast = $false) {
     $h = $script:EuHosts[$svc]; $cu = [Microsoft.Win32.Registry]::CurrentUser
     if ($on) {
         $dir = Get-AppDir 'Easy Upload'
         Put-Emb $dir 'eu.ps1' 'EasyUpload.ps1'; Put-Emb $dir 'eu.vbs' 'launch.vbs'
         $k = $cu.CreateSubKey($script:EuReg); $k.SetValue('MUIVerb', 'Easy Upload'); $k.SetValue('Icon', 'imageres.dll,-120'); $k.SetValue('SubCommands', ''); $k.Close()
         $k = $cu.CreateSubKey($script:EuReg + '\shell\' + $h[0]); $k.SetValue('', $h[1]); $k.Close()
-        $k = $cu.CreateSubKey($script:EuReg + '\shell\' + $h[0] + '\command'); $k.SetValue('', ('wscript.exe "' + (Join-Path $dir 'launch.vbs') + '" ' + $svc + ' "%1"')); $k.Close()
+        $k = $cu.CreateSubKey($script:EuReg + '\shell\' + $h[0] + '\command'); $k.SetValue('', ('wscript.exe "' + (Join-Path $dir 'launch.vbs') + '" ' + $(if ($fast) { 'fast ' } else { '' }) + $svc + ' "%1"')); $k.Close()
+        Update-EuRun
     } else {
         try { $cu.DeleteSubKeyTree($script:EuReg + '\shell\' + $h[0], $false) } catch {}
+        try { Update-EuRun } catch {}
         $p = $cu.OpenSubKey($script:EuReg + '\shell'); $left = 0
         if ($p) { $left = $p.SubKeyCount; $p.Close() }
         if ($left -eq 0) {
@@ -4065,7 +4090,11 @@ function Set-PbCtx([bool]$on) {
         }
         return
     }
-    if (-not (Get-PbKey)) { throw 'Save your Pastebin API key first (the bar above the switch).' }
+    if (-not (Get-PbKey)) {
+        try { $script:PbTb.Background = $bc.ConvertFromString('#4A1E1E'); [void]$script:PbTb.Focus() } catch {}
+        [void][Windows.MessageBox]::Show("Enter your Pastebin API key first (the 'enter ur api' bar above), press SAVE, then turn this on.", 'EpicZone Toolbox', 'OK', 'Information')
+        throw 'Enter your Pastebin API key first - then the toggle can be turned on.'
+    }
     $dir = Get-AppDir 'Pastebin Uploader'
     Put-Emb $dir 'pb.ps1' 'PastebinUploader.ps1'; Put-Emb $dir 'pb.vbs' 'launch.vbs'
     try { Start-Process -FilePath 'powershell.exe' -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $dir 'PastebinUploader.ps1') + '" -Mode setup') -WindowStyle Hidden -Wait } catch {}
@@ -4086,6 +4115,95 @@ function Pb-ShowState {
         $script:PbTb.Background = $bc.ConvertFromString('#1B140E'); $script:PbTb.Foreground = $bc.ConvertFromString('#F2E6D8')
         $script:PbHint.Visibility = 'Visible'; $script:PbBtn.Content = 'SAVE'
     }
+}
+$script:PbJson = Join-Path $script:PbDir 'settings.json'
+function Get-PbAcc {
+    try { if (Test-Path -LiteralPath $script:PbJson) { $j = Get-Content -LiteralPath $script:PbJson -Raw | ConvertFrom-Json; if ($j.UserName -and $j.UserKey) { return [string]$j.UserName } } } catch {}
+    ''
+}
+function Set-PbAcc([string]$u, [string]$uk) {
+    New-Item -ItemType Directory -Force -Path $script:PbDir | Out-Null
+    $o = [ordered]@{}
+    try { if (Test-Path -LiteralPath $script:PbJson) { $j = Get-Content -LiteralPath $script:PbJson -Raw | ConvertFrom-Json; foreach ($pr in $j.PSObject.Properties) { $o[$pr.Name] = $pr.Value } } } catch {}
+    if (-not $o.Contains('AutoCopy')) { $o['AutoCopy'] = $true }
+    if (-not $o.Contains('Hotkey')) { $o['Hotkey'] = 'Ctrl+Alt+P' }
+    if (-not $o.Contains('LastVis')) { $o['LastVis'] = 'Public' }
+    if (-not $o.Contains('LastExp')) { $o['LastExp'] = '1 Day' }
+    $o['UseAccount'] = [bool]$uk; $o['UserName'] = $u; $o['UserKey'] = $uk
+    [IO.File]::WriteAllText($script:PbJson, ($o | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
+}
+function Pb-AccState {
+    $u = Get-PbAcc
+    if ($u) {
+        $script:PbUser.Text = (Mask-PbKey $u); $script:PbUser.IsReadOnly = $true
+        $script:PbPass.Password = '********'; $script:PbPass.IsEnabled = $false
+        $script:PbUser.Background = $bc.ConvertFromString('#3A3A3A'); $script:PbUser.Foreground = $bc.ConvertFromString('#BDBDBD')
+        $script:PbPass.Background = $bc.ConvertFromString('#3A3A3A'); $script:PbPass.Foreground = $bc.ConvertFromString('#BDBDBD')
+        $script:PbUHint.Visibility = 'Collapsed'; $script:PbPHint.Visibility = 'Collapsed'; $script:PbABtn.Content = 'CHANGE'
+    } else {
+        $script:PbUser.Text = ''; $script:PbUser.IsReadOnly = $false; $script:PbPass.IsEnabled = $true; $script:PbPass.Password = ''
+        $script:PbUser.Background = $bc.ConvertFromString('#1B140E'); $script:PbUser.Foreground = $bc.ConvertFromString('#F2E6D8')
+        $script:PbPass.Background = $bc.ConvertFromString('#1B140E'); $script:PbPass.Foreground = $bc.ConvertFromString('#F2E6D8')
+        $script:PbUHint.Visibility = 'Visible'; $script:PbPHint.Visibility = 'Visible'; $script:PbABtn.Content = 'LOG IN'
+    }
+}
+function New-PbAccBar {
+    $g = New-Object Windows.Controls.Grid; $g.Margin = New-Object Windows.Thickness 0, 6, 0, 0
+    foreach ($w in @(1, 1)) { $cd = New-Object Windows.Controls.ColumnDefinition; $cd.Width = [Windows.GridLength]::new($w, [Windows.GridUnitType]::Star); [void]$g.ColumnDefinitions.Add($cd) }
+    $cd3 = New-Object Windows.Controls.ColumnDefinition; $cd3.Width = [Windows.GridLength]::Auto; [void]$g.ColumnDefinitions.Add($cd3)
+    $mkIn = { param($ctl, $txt, $col)
+        $gr = New-Object Windows.Controls.Grid; $gr.Margin = New-Object Windows.Thickness 0, 0, 6, 0
+        $ctl.Height = 26; $ctl.Padding = New-Object Windows.Thickness 6, 3, 6, 3; $ctl.VerticalContentAlignment = 'Center'
+        $ctl.BorderBrush = $bc.ConvertFromString('#6B4A22'); $ctl.CaretBrush = $bc.ConvertFromString('#FFFFFF'); $ctl.FontSize = 11
+        $ht = New-Object Windows.Controls.TextBlock; $ht.Text = $txt; $ht.FontSize = 11; $ht.Foreground = $bc.ConvertFromString('#8A7A66'); $ht.IsHitTestVisible = $false
+        $ht.VerticalAlignment = 'Center'; $ht.Margin = New-Object Windows.Thickness 8, 0, 0, 0
+        [void]$gr.Children.Add($ctl); [void]$gr.Children.Add($ht)
+        [Windows.Controls.Grid]::SetColumn($gr, $col); [void]$g.Children.Add($gr)
+        $ht
+    }
+    $u = New-Object Windows.Controls.TextBox; $pw = New-Object Windows.Controls.PasswordBox
+    $script:PbUHint = & $mkIn $u 'username' 0
+    $script:PbPHint = & $mkIn $pw 'password' 1
+    $btn = New-Object Windows.Controls.Button; $btn.Style = $win.FindResource('GlowNS'); $btn.FontSize = 9; $btn.Height = 26; $btn.Width = 66
+    [Windows.Controls.Grid]::SetColumn($btn, 2); [void]$g.Children.Add($btn)
+    $script:PbUser = $u; $script:PbPass = $pw; $script:PbABtn = $btn
+    $u.Add_TextChanged({ if (-not $script:PbUser.IsReadOnly) { $script:PbUHint.Visibility = $(if ($script:PbUser.Text.Length -gt 0) { 'Collapsed' } else { 'Visible' }) } })
+    $pw.Add_PasswordChanged({ if ($script:PbPass.IsEnabled) { $script:PbPHint.Visibility = $(if ($script:PbPass.Password.Length -gt 0) { 'Collapsed' } else { 'Visible' }) } })
+    $btn.Add_Click({
+        try {
+            if ($script:PbUser.IsReadOnly) {
+                Set-PbAcc '' ''
+                Pb-AccState; [void]$script:PbUser.Focus(); return
+            }
+            $key = Get-PbKey
+            if (-not $key) { Say 'Enter and save your Pastebin API key first (the bar above).'; try { $script:PbTb.Background = $bc.ConvertFromString('#4A1E1E'); [void]$script:PbTb.Focus() } catch {}; return }
+            $un = $script:PbUser.Text.Trim(); $pwd = $script:PbPass.Password
+            if (-not $un -or -not $pwd) { Say 'Type your Pastebin username and password.'; return }
+            $script:PbABtn.IsEnabled = $false; Say 'Logging in to Pastebin...'
+            $scr = {
+                param($k, $u, $p)
+                try {
+                    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                    $wc = New-Object Net.WebClient
+                    $wc.Headers['Content-Type'] = 'application/x-www-form-urlencoded'
+                    $body = 'api_dev_key=' + [uri]::EscapeDataString($k) + '&api_user_name=' + [uri]::EscapeDataString($u) + '&api_user_password=' + [uri]::EscapeDataString($p)
+                    ([string]$wc.UploadString('https://pastebin.com/api/api_login.php', $body)).Trim()
+                } catch { 'ERR ' + $_.Exception.Message }
+            }
+            $script:PbLoginUser = $un
+            Start-Async $scr @($key, $un, $pwd) {
+                param($res)
+                $script:PbABtn.IsEnabled = $true
+                $r = [string]($res | Select-Object -First 1)
+                if ($r -match '^[0-9a-fA-F]{32}$') {
+                    Set-PbAcc $script:PbLoginUser $r
+                    Pb-AccState; Say 'Pastebin account saved (login key stored like the Pastebin script does; your password is not kept).'
+                } else { Say ('Pastebin login failed: ' + ($r -replace '^Bad API request, ', '')) }
+            }
+        } catch { $script:PbABtn.IsEnabled = $true; Say "Error: $($_.Exception.Message)"; Log "pbacc : $_" }
+    })
+    Pb-AccState
+    $g
 }
 function New-PbKeyBar {
     $sp = New-Object Windows.Controls.StackPanel; $sp.Margin = New-Object Windows.Thickness 0, 2, 0, 8
@@ -4121,7 +4239,7 @@ function New-PbKeyBar {
     $note.Foreground = $bc.ConvertFromString('#C9B49A'); $note.Cursor = [Windows.Input.Cursors]::Hand
     $note.Text = 'Get your key at pastebin.com/doc_api (log in, it is shown at the top as "Your Unique Developer API Key"). Click here to open.'
     $note.Add_MouseLeftButtonUp({ try { Start-Process 'https://pastebin.com/doc_api' } catch {} })
-    [void]$sp.Children.Add($g); [void]$sp.Children.Add($note)
+    [void]$sp.Children.Add($g); [void]$sp.Children.Add((New-PbAccBar)); [void]$sp.Children.Add($note)
     Pb-ShowState
     $sp
 }
@@ -4327,11 +4445,11 @@ function Set-NfCtx([bool]$on) {
     }
 }
 $ToolToggles = @(
-    @{ id = 'EuBuzz'; cat = 'Easy Upload'; name = 'BuzzHeavier uploader'; desc = 'Adds BuzzHeavier to the right-click menu (Easy Upload). Each upload opens in its own window and keeps running if you close the toolbox'; 
+    @{ id = 'EuBuzz'; fast = 'buzzheavier'; cat = 'Easy Upload'; name = 'BuzzHeavier uploader'; desc = 'Adds BuzzHeavier to the right-click menu (Easy Upload). Each upload opens in its own window and keeps running if you close the toolbox'; 
        get = { Test-EuHost 'buzzheavier' }; on = { Set-EuHost 'buzzheavier' $true }; off = { Set-EuHost 'buzzheavier' $false } }
-    @{ id = 'EuGofile'; cat = 'Easy Upload'; name = 'Gofile uploader'; desc = 'Adds Gofile to the right-click menu (Easy Upload). Each upload opens in its own window and keeps running if you close the toolbox'; 
+    @{ id = 'EuGofile'; fast = 'gofile'; cat = 'Easy Upload'; name = 'Gofile uploader'; desc = 'Adds Gofile to the right-click menu (Easy Upload). Each upload opens in its own window and keeps running if you close the toolbox'; 
        get = { Test-EuHost 'gofile' }; on = { Set-EuHost 'gofile' $true }; off = { Set-EuHost 'gofile' $false } }
-    @{ id = 'EuZero'; cat = 'Easy Upload'; name = 'FSZero (ZeroFS) uploader - 100 MB limit'; desc = 'NOTE: ZeroFS has a 100 MB file limit. Adds ZeroFS to the right-click menu (Easy Upload). Each upload opens in its own window and keeps running if you close the toolbox'; 
+    @{ id = 'EuZero'; fast = 'zerofs'; cat = 'Easy Upload'; name = 'FSZero (ZeroFS) uploader - 100 MB limit'; desc = 'NOTE: ZeroFS has a 100 MB file limit. Adds ZeroFS to the right-click menu (Easy Upload). Each upload opens in its own window and keeps running if you close the toolbox'; 
        get = { Test-EuHost 'zerofs' }; on = { Set-EuHost 'zerofs' $true }; off = { Set-EuHost 'zerofs' $false } }
     @{ id = 'NfCtx'; cat = 'Easy Upload'; name = 'Right-click: Add to a folder'; desc = 'Select one or more files / folders, right-click > Add to a folder... > type a name in the instant popup and all of them are moved into a new folder next to them'
        get = { Test-NfCtx }; on = { Set-NfCtx $true }; off = { Set-NfCtx $false } }
@@ -4349,6 +4467,35 @@ function Add-ToolToggle($w, $panel) {
     $sw.Add_Click({ param($s, $e) Invoke-WinToggle $script:WinById[[string]$s.Tag] ([bool]$s.IsChecked) })
     try { $sw.IsChecked = [bool](& $w.get) } catch { $sw.IsChecked = $false }
     [void]$panel.Children.Add($sw)
+}
+$script:EuBolt = @{}
+function Paint-Bolt([string]$id) {
+    $b = $script:EuBolt[$id]; if (-not $b) { return }
+    $w = $script:WinById[$id]; $on = $false
+    try { $on = ([bool](Test-EuHost $w.fast) -and [bool](Test-EuFast $w.fast)) } catch {}
+    $b.Foreground = $bc.ConvertFromString($(if ($on) { '#FFD24F' } else { '#6E6440' }))
+    $b.Opacity = $(if ($on) { 1 } else { 0.75 })
+}
+function Add-FastToggle($w, $panel) {
+    $row = New-Object Windows.Controls.StackPanel; $row.Orientation = 'Horizontal'
+    $bolt = New-Object Windows.Controls.Button; $bolt.Style = $win.FindResource('Ghost'); $bolt.FontFamily = New-Object Windows.Media.FontFamily 'Segoe MDL2 Assets'
+    $bolt.Content = [string][char]0xE945; $bolt.FontSize = 14; $bolt.Width = 28; $bolt.Height = 26; $bolt.Margin = New-Object Windows.Thickness 0, 0, 4, 5; $bolt.Tag = $w.id
+    $bolt.ToolTip = 'Lightning mode: the right-click entry opens the optimized, fast-launching window (a small pre-warmed helper stays in the background). Click again to go back to the normal window.'
+    $bolt.Add_Click({ param($s, $e)
+        try {
+            $ww = $script:WinById[[string]$s.Tag]; $svc = [string]$ww.fast
+            $fastNow = ((Test-EuHost $svc) -and (Test-EuFast $svc))
+            Set-EuFast $svc (-not $fastNow)
+            try { $script:WinSw[$ww.id].IsChecked = [bool](Test-EuHost $svc) } catch {}
+            Paint-Bolt $ww.id
+            Say ($ww.name + $(if (-not $fastNow) { ': lightning mode on' } else { ': normal window' }))
+        } catch { Say "Error: $($_.Exception.Message)"; Log "bolt : $_" }
+    })
+    $script:EuBolt[$w.id] = $bolt
+    [void]$row.Children.Add($bolt)
+    Add-ToolToggle $w $row
+    Paint-Bolt $w.id
+    [void]$panel.Children.Add($row)
 }
 function Ab-PaintChips {
     foreach ($ch in $script:AbChips) {
@@ -4400,6 +4547,10 @@ function Set-GsShortcut([bool]$on) {
 }
 function Stop-GsApp { foreach ($q in @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*GenshinSpam.ps1*' })) { try { Stop-Process -Id $q.ProcessId -Force -ErrorAction Stop } catch {} } }
 function Start-GsApp { $f = Join-Path $script:GsDir 'GenshinSpam.ps1'; Start-Process -FilePath 'powershell.exe' -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $f + '"') -WindowStyle Hidden }
+function Lock-AdminDir([string]$d) {
+    # the Genshin task runs ELEVATED from this folder: only Administrators / SYSTEM may write, normal users can only read
+    try { & icacls.exe $d '/inheritance:r' '/grant:r' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' '/T' '/C' 2>&1 | Out-Null } catch { Log "lock dir: $_" }
+}
 function Set-GsApp([bool]$on) {
     $f = Join-Path $script:GsDir 'GenshinSpam.ps1'
     if ($on) {
@@ -4409,6 +4560,7 @@ function Set-GsApp([bool]$on) {
         try { [IO.File]::WriteAllText((Join-Path $script:GsDir 'GenshinSkipper.vbs'), ('CreateObject("WScript.Shell").Run "schtasks.exe /run /tn ""' + $script:GsTask + '""", 0, False' + "`r`n"), [Text.Encoding]::ASCII) } catch {}
         $hf = Join-Path $script:GsDir 'hotkey.txt'
         if (-not (Test-Path -LiteralPath $hf)) { [IO.File]::WriteAllText($hf, "0 20`r`n", (New-Object Text.UTF8Encoding $false)) }
+        Lock-AdminDir $script:GsDir
         $user = "$env:USERDOMAIN\$env:USERNAME"
         $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $f + '"')
         $trg = New-ScheduledTaskTrigger -AtLogOn -User $user
@@ -4527,9 +4679,9 @@ function Build-ToolsExtras($h) {
         $y = HTxt $d 10 '#9AA37A' $false; $y.TextWrapping = 'Wrap'; $y.TextTrimming = 'None'; $y.Margin = New-Object Windows.Thickness 2, 0, 0, 6; [void]$h.Children.Add($y) }
     & $mkH 'EASY UPLOAD (right-click menu)' 'Right-click any file > Easy Upload > pick the host. Each upload opens in its own window and keeps going if the toolbox is closed. Also: Add to a folder (select files > right-click).' (New-GlyphIcon 0x1F680 'Segoe UI Emoji' 14 $col)
     $ug = New-Object Windows.Controls.Primitives.UniformGrid; $ug.Columns = 2
-    foreach ($w in @($ToolToggles | Where-Object { $_.cat -eq 'Easy Upload' })) { Add-ToolToggle $w $ug }
+    foreach ($w in @($ToolToggles | Where-Object { $_.cat -eq 'Easy Upload' })) { if ($w.fast) { Add-FastToggle $w $ug } else { Add-ToolToggle $w $ug } }
     [void]$h.Children.Add($ug)
-    & $mkH 'PASTEBIN UPLOADER' 'Right-click a text file > Upload to Pastebin (shortcut below for selected text). Save your API key first.'
+    & $mkH 'PASTEBIN UPLOADER' 'Right-click a text file > Upload to Pastebin (shortcut below for selected text). Save your API key first; the account row (optional) is for private pastes.'
     [void]$h.Children.Add((New-PbKeyBar))
     $pg = New-Object Windows.Controls.StackPanel
     foreach ($w in @($ToolToggles | Where-Object { $_.cat -eq 'Context Menu' })) { Add-ToolToggle $w $pg }
@@ -4629,6 +4781,7 @@ function Invoke-WinToggle($w, [bool]$want) {
         Say $m
     } catch { Say "Error: $($_.Exception.Message)"; Log "wintoggle $($w.id) : $_" }
     try { $sw.IsChecked = [bool](& $w.get) } catch { $sw.IsChecked = $false }
+    if ($script:EuBolt -and $script:EuBolt[$w.id]) { Paint-Bolt $w.id }
 }
 function Refresh-WinToggles([switch]$IncludeSlow) {
     foreach ($w in $WinToggles) {
@@ -7667,7 +7820,7 @@ function Show-PrivPopup([string]$key) {
             $raw = [Convert]::FromBase64String(($script:PrivB64[$script:PrivKey] -replace '\s', ''))
             $ms = New-Object IO.MemoryStream (, $raw); $gz = New-Object IO.Compression.GZipStream ($ms, [IO.Compression.CompressionMode]::Decompress)
             $out = New-Object IO.MemoryStream; $gz.CopyTo($out); $gz.Close()
-            $bat = Join-Path $env:TEMP ('EpicZone_debloat_' + $script:PrivKey + '.bat')
+            $bat = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') ('EpicZone_debloat_' + $script:PrivKey + '.bat')
             [IO.File]::WriteAllBytes($bat, $out.ToArray())
             Start-Process -FilePath 'cmd.exe' -ArgumentList ('/c ""' + $bat + '""')
             $script:PrivWin.Close()
@@ -7698,20 +7851,35 @@ function New-WinRemover {
     $rm.Add_Click({ try { Start-DefRemover } catch { Say "Error: $($_.Exception.Message)"; Log "defrem : $_" } })
     $rm
 }
+function Update-WinBtns {
+    if (-not $script:WinIcoBtns) { return }
+    $any = $false; foreach ($k in @($script:WinCk.Keys)) { if ($script:WinCk[$k].IsChecked) { $any = $true; break } }
+    foreach ($b in $script:WinIcoBtns) {
+        if ($any) { $b.Foreground = $bc.ConvertFromString([string]$b.Tag); $b.Opacity = 1 }
+        else { $b.Foreground = $bc.ConvertFromString('#7A7A7A'); $b.Opacity = 0.55 }
+    }
+}
 function Build-WinUi {
     if ($script:WinBuilt) { return }
     $script:WinBuilt = $true
     $h = $c.WinCards; $h.Children.Clear()
     $hdrCol = '#FFB866'
     [void]$h.Children.Add((New-WinHeader 'Recommended Selections:' $hdrCol 0))
-    $bar = New-Object Windows.Controls.Primitives.UniformGrid; $bar.Columns = 4
+    $bar = New-Object Windows.Controls.Grid
+    $cdA = New-Object Windows.Controls.ColumnDefinition; $cdA.Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star); [void]$bar.ColumnDefinitions.Add($cdA)
+    foreach ($q in 1..3) { $cdB = New-Object Windows.Controls.ColumnDefinition; $cdB.Width = [Windows.GridLength]::Auto; [void]$bar.ColumnDefinitions.Add($cdB) }
     $mk = { param($txt, $tip, $act)
         $b = New-Object Windows.Controls.Button; $b.Style = $win.FindResource('GlowNS'); $b.FontSize = 9; $b.Height = 26; $b.Margin = New-Object Windows.Thickness 0, 0, 4, 0
         $b.Content = $txt; $b.ToolTip = $tip; $b.Add_Click($act); $b }
-    [void]$bar.Children.Add((& $mk 'RECOMMENDED' 'Ticks every tweak from your exported list and switches Game Mode + Num Lock on' { Select-WinRecommended }))
-    [void]$bar.Children.Add((& $mk 'CLEAR' 'Unticks all tweak boxes' { foreach ($k in @($script:WinCk.Keys)) { $script:WinCk[$k].IsChecked = $false } }))
-    [void]$bar.Children.Add((& $mk 'RUN SELECTED' 'Applies every ticked tweak' { Run-WinChecks $false }))
-    [void]$bar.Children.Add((& $mk 'UNDO SELECTED' 'Reverts every ticked tweak' { Run-WinChecks $true }))
+    $mkI = { param($glyph, $tip, $act, $col)
+        $b = New-Object Windows.Controls.Button; $b.Style = $win.FindResource('GlowNS'); $b.Height = 26; $b.Width = 34; $b.Margin = New-Object Windows.Thickness 0, 0, 4, 0
+        $b.FontFamily = New-Object Windows.Media.FontFamily 'Segoe MDL2 Assets'; $b.FontSize = 13; $b.Content = [string][char]$glyph; $b.ToolTip = $tip; $b.Tag = $col; $b.Add_Click($act); $b }
+    $bRec = & $mk 'RECOMMENDED' 'Ticks every tweak from your exported list and switches Game Mode + Num Lock on' { Select-WinRecommended }
+    $bClr = & $mkI 0xE894 'CLEAR - untick all tweak boxes' { foreach ($k in @($script:WinCk.Keys)) { $script:WinCk[$k].IsChecked = $false } } '#E8E8E8'
+    $bRun = & $mkI 0xE768 'RUN SELECTED - apply every ticked tweak' { Run-WinChecks $false } '#5CFF8A'
+    $bUnd = & $mkI 0xE7A7 'UNDO SELECTED - revert every ticked tweak' { Run-WinChecks $true } '#FFB866'
+    $script:WinIcoBtns = @($bClr, $bRun, $bUnd)
+    $ci = 0; foreach ($xb in @($bRec, $bClr, $bRun, $bUnd)) { [Windows.Controls.Grid]::SetColumn($xb, $ci); [void]$bar.Children.Add($xb); $ci++ }
     [void]$h.Children.Add($bar)
     $sty = $win.FindResource('WuCheck'); $sws = $win.FindResource('WuSw')
     foreach ($g in @(@('E', 'ESSENTIAL TWEAKS'), @('A', 'ADVANCED TWEAKS - CAUTION'))) {
@@ -7724,8 +7892,10 @@ function Build-WinUi {
             $cb.Margin = New-Object Windows.Thickness 0, 0, 0, 0
             [void]$sp.Children.Add($cb); [void]$sp.Children.Add($d); [void]$h.Children.Add($sp)
             $script:WinCk[$t.id] = $cb
+            $cb.Add_Checked({ Update-WinBtns }); $cb.Add_Unchecked({ Update-WinBtns })
         }
     }
+    Update-WinBtns
     [void]$h.Children.Add((New-WinHeader 'CUSTOMIZE PREFERENCES (instant switches)' $hdrCol 14))
     $cats = @(); foreach ($w in $WinToggles) { if ($cats -notcontains $w.cat) { $cats += $w.cat } }
     foreach ($cn in $cats) {
@@ -7864,7 +8034,7 @@ function Add-Recent($ch) {
 
 $script:running = $false; $script:state = 'idle'; $script:ch = ''
 $script:tcp = $null; $script:stream = $null; $script:buf = ''; $script:connTask = $null; $script:retryAt = 0
-$script:bytes = New-Object byte[] 8192
+$script:bytes = New-Object byte[] 32768
 
 function Set-GState($text, $dot) { $c.GStatus.Text = $text; $c.GDot.Fill = $dot }
 function Send-Irc($s) { $b = [Text.Encoding]::UTF8.GetBytes($s + "`r`n"); $script:stream.Write($b, 0, $b.Length) }
@@ -7872,7 +8042,7 @@ function Close-Tcp { try { if ($script:tcp) { $script:tcp.Close() } } catch {}; 
 function Connect-Irc {
     Close-Tcp
     $script:tcp = New-Object Net.Sockets.TcpClient
-    $script:connTask = $script:tcp.ConnectAsync('irc.chat.twitch.tv', 6667)
+    $script:connTask = $script:tcp.ConnectAsync('irc.chat.twitch.tv', 6697)
     $script:state = 'connecting'
     Set-GState "Connecting to #$($script:ch)..." $dotOrange
 }
@@ -7909,7 +8079,11 @@ function Poll-Chat {
                 if ($script:connTask.IsCompleted) {
                     if ($script:connTask.IsFaulted -or -not $script:tcp.Connected) { Retry-Irc 'connection failed' }
                     else {
-                        $script:stream = $script:tcp.GetStream()
+                        try {
+                            $ssl = New-Object Net.Security.SslStream($script:tcp.GetStream(), $false)
+                            $ssl.AuthenticateAsClient('irc.chat.twitch.tv', $null, [Security.Authentication.SslProtocols]::Tls12, $true)
+                            $script:stream = $ssl
+                        } catch { Retry-Irc 'TLS handshake failed'; return }
                         Send-Irc 'CAP REQ :twitch.tv/tags'
                         Send-Irc ('NICK justinfan' + (Get-Random -Minimum 10000 -Maximum 99999))
                         Send-Irc "JOIN #$($script:ch)"
@@ -7920,7 +8094,7 @@ function Poll-Chat {
             }
             'retry' { if ([Environment]::TickCount -ge $script:retryAt) { Connect-Irc } }
             'joined' {
-                while ($script:stream.DataAvailable) {
+                while ($script:tcp.Available -gt 0) {
                     $n = $script:stream.Read($script:bytes, 0, $script:bytes.Length)
                     if ($n -le 0) { break }
                     $script:buf += [Text.Encoding]::UTF8.GetString($script:bytes, 0, $n)
@@ -9185,7 +9359,7 @@ $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 try {
     if (-not (Get-CimInstance Win32_VideoController | Where-Object { $_.Name -match 'NVIDIA' })) { return 'No NVIDIA GPU found - nothing applied.' }
-    $dir = Join-Path $env:TEMP 'EZ_NvInspector'
+    $dir = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_NvInspector'
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $exe = Get-ChildItem -LiteralPath $dir -Recurse -Filter 'nvidiaProfileInspector.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $exe) {
@@ -9429,6 +9603,7 @@ function Hide-ToTray {
 function Set-StartupTask($on) {
     $tn = 'EpicZoneToolbox'
     if ($on) {
+        if ($PSCommandPath -like ($env:TEMP + '*')) { throw 'this copy runs from a temporary folder (irm launch) and is deleted when closed - install it with the Setup first' }
         $psx = "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe"
         $argx = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$PSCommandPath`""
         $user = "$env:USERDOMAIN\$env:USERNAME"
@@ -9838,9 +10013,23 @@ function Install-Choco($a) {
 }
 # ---- ZapFast: always the newest GitHub release ----
 function Install-ZapFast {
-    $dir = Join-Path $env:TEMP 'EZ_zapfast'
+    $dir = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_zapfast'
     $ps1 = Join-Path $dir 'install.ps1'
     $zscript = @'
+function Get-EzFile([string]$Uri, [string]$Out, $Headers) {
+    $rq = [Net.HttpWebRequest]::Create($Uri); $rq.AllowAutoRedirect = $true; $rq.Timeout = 30000; $rq.ReadWriteTimeout = 60000
+    $rq.UserAgent = 'Mozilla/5.0'
+    if ($Headers) { foreach ($k in @($Headers.Keys)) { if ($k -eq 'User-Agent') { $rq.UserAgent = [string]$Headers[$k] } elseif ($k -eq 'Referer') { $rq.Referer = [string]$Headers[$k] } elseif ($k -eq 'Accept') { $rq.Accept = [string]$Headers[$k] } else { $rq.Headers[$k] = [string]$Headers[$k] } } }
+    $rs = $rq.GetResponse(); $tot = [double]$rs.ContentLength; $in = $rs.GetResponseStream(); $fs = [IO.File]::Create($Out)
+    try {
+        $buf = New-Object byte[] 262144; $sw = [Diagnostics.Stopwatch]::StartNew(); $read = 0.0; $last = 0
+        while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+            $fs.Write($buf, 0, $n); $read += $n
+            if ($sw.ElapsedMilliseconds - $last -ge 400 -and $tot -gt 0) { $last = $sw.ElapsedMilliseconds; Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+        }
+        if ($tot -gt 0) { Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+    } finally { $fs.Close(); $in.Close(); $rs.Close() }
+}
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -9851,9 +10040,9 @@ $arch = 'x86_64'; if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { $arch = 'aarch6
 $a = $r.assets | Where-Object { $_.name -like "*$arch*windows*.msi" } | Select-Object -First 1
 if (-not $a) { $a = $r.assets | Where-Object { $_.name -like "*$arch*windows*setup.exe" } | Select-Object -First 1 }
 if (-not $a) { throw 'No Windows installer was found in the latest release.' }
-$f = Join-Path $env:TEMP $a.name
+$f = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') $a.name
 Write-Output ('Downloading ' + $a.name)
-Invoke-WebRequest -Uri $a.browser_download_url -OutFile $f -UseBasicParsing -Headers @{ 'User-Agent' = 'EpicZoneToolbox' }
+Get-EzFile $a.browser_download_url $f @{ 'User-Agent' = 'EpicZoneToolbox' }
 Write-Output 'Installing...'
 if ($f -like '*.msi') { $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList ('/i "' + $f + '" /qn /norestart') -Wait -PassThru }
 else { $p = Start-Process -FilePath $f -ArgumentList '/S' -Wait -PassThru }
@@ -9869,7 +10058,7 @@ exit $p.ExitCode
 }
 # ---- ThrottleStop: extracted to Program Files (x86) + startup entry in the registry ----
 function Install-ThrottleStop {
-    $dir = Join-Path $env:TEMP 'EZ_throttlestop'
+    $dir = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_throttlestop'
     try { if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue }; New-Item -ItemType Directory -Force -Path $dir | Out-Null } catch {}
     $argS = "download --id TechPowerUp.ThrottleStop -e --source winget --download-directory `"$dir`" --accept-package-agreements --accept-source-agreements --disable-interactivity"
     $steps = @(
@@ -10185,6 +10374,7 @@ function Wg-Next {
         if ($j.fail -or $j.steps.Count -eq 0) { Wg-Finish; return }
         $s = $j.steps[0]; $j.steps.RemoveAt(0)
         $j.step = $s
+        $j.dlB = 0.0; $j.dlT = 0.0; $j.spT = $null; $j.spd = 0.0; if ($j.model -ne 'install') { $j.phase = 'start' }
         if ($s.inst) { $j.phase = 'install'; $j.instT = [Diagnostics.Stopwatch]::StartNew() }
         if ($s.t -eq 'fn') {
             try { & $s.run $j } catch { $j.fail = $_.Exception.Message; WgLog "Error: $($_.Exception.Message)" }
@@ -10234,23 +10424,39 @@ function Wg-StartBg($s) {
     WgSet $s.label $null
     WgLog $s.label
 }
+function Wg-Speed($j, [double]$bytes, [double]$tot) {
+    $now = [Environment]::TickCount
+    $j.dlB = $bytes; $j.dlT = $tot
+    if (-not $j.spT -or $bytes -lt $j.spB) { $j.spT = $now; $j.spB = $bytes; $j.spd = 0.0; return }
+    $dt = ($now - $j.spT) / 1000.0
+    if ($dt -ge 0.8) {
+        $inst = ($bytes - $j.spB) / $dt
+        if ($j.spd -gt 0) { $j.spd = 0.6 * $j.spd + 0.4 * $inst } else { $j.spd = $inst }
+        $j.spT = $now; $j.spB = $bytes
+    }
+}
 function Parse-Seg($j, [string]$raw) {
     $t = ($raw -replace '\x1b\[[0-9;?]*[A-Za-z]', '').Trim()
     if (-not $t) { return }
     if ($t -match '^[-\\|/ ]+$') { return }
-    $j.out.Add($t)
+    # progress / size lines are only for the live readout - keep them out of the stored output (this list grew to thousands of strings during Update All)
+    if ($t -notmatch '[\d.,]+\s*(KB|MB|GB|B)\s*/\s*[\d.,]+\s*(KB|MB|GB|B)' -and $t -notmatch '^\D{0,12}\d{1,3}\s*%\s*$') {
+        $j.out.Add($t)
+        if ($j.out.Count -gt 3000) { $j.out.RemoveRange(0, 1000) }
+    }
     if ($j.step -and $j.step.quiet) { return }
     if ($t -match '^(?:\((\d+)/(\d+)\)\s+)?Found\s+(.+?)\s+\[[^\]]+\]') {
         $j.app = $Matches[3]; $j.appIdx = 1; $j.appTot = 1
         if ($Matches[1]) { $j.appIdx = [int]$Matches[1]; $j.appTot = [int]$Matches[2] }
-        $j.phase = 'start'; $j.dl = 0.0; $j.instT = $null; $j.appT = [Diagnostics.Stopwatch]::StartNew(); $j.appLast = 0.0; $j.appDone = $false
+        $j.phase = 'start'; $j.dl = 0.0; $j.dlB = 0.0; $j.dlT = 0.0; $j.spT = $null; $j.spd = 0.0; $j.instT = $null; $j.appT = [Diagnostics.Stopwatch]::StartNew(); $j.appLast = 0.0; $j.appDone = $false
     }
-    if ($t -match '(?i)successfully installed') { $j.appDone = $true }
+    if ($t -match '(?i)successfully installed') { $j.appDone = $true; $j.trim = $true }
     if ($t -match '([\d.,]+)\s*(KB|MB|GB|B)\s*/\s*([\d.,]+)\s*(KB|MB|GB|B)') {
         try {
             $x = Wg-Num $Matches[1] $Matches[2]; $y = Wg-Num $Matches[3] $Matches[4]
             if ($y -gt 0) {
                 $j.phase = 'download'; $j.dl = [math]::Min(100.0, $x / $y * 100)
+                Wg-Speed $j $x $y
                 WgSet (('Downloading  {0:0.0} / {1:0.0} MB' -f ($x / 1MB), ($y / 1MB))) $null
             }
         } catch {}
@@ -10268,7 +10474,8 @@ function Read-Chunk($j, $a, [string]$w) {
         if ($a["s$w"]) { Parse-Seg $j $a["s$w"]; $a["s$w"] = '' }
         return
     }
-    $buf = $a["b$w"]; $chars = New-Object char[] ($n + 8)
+    $buf = $a["b$w"]
+    $chars = $a['ch']; if (-not $chars -or $chars.Length -lt ($n + 8)) { $chars = New-Object char[] 16400; $a['ch'] = $chars }
     $cn = $a["d$w"].GetChars($buf, 0, $n, $chars, 0)
     $text = $a["s$w"] + [string]::new($chars, 0, $cn)
     $parts = $text -split '[\r\n]'
@@ -10313,8 +10520,9 @@ function Poll-Bg($j, $a) {
     if ($j.step.dl) {
         if ($st.total -gt 0) {
             $j.phase = 'download'; $j.dl = [math]::Min(100.0, $st.read * 100.0 / $st.total)
+            Wg-Speed $j ([double]$st.read) ([double]$st.total)
             WgSet (('Downloading  {0:0.0} / {1:0.0} MB' -f ($st.read / 1MB), ($st.total / 1MB))) $null
-        } elseif ($st.read -gt 0) { WgSet (('Downloading  {0:0.0} MB' -f ($st.read / 1MB))) $null }
+        } elseif ($st.read -gt 0) { Wg-Speed $j ([double]$st.read) 0.0; WgSet (('Downloading  {0:0.0} MB' -f ($st.read / 1MB))) $null }
     }
     if ($st.done) {
         try { [void]$a.ps.EndInvoke($a.h) } catch {}
@@ -10344,17 +10552,36 @@ function Wg-Estimate($j) {
         $j.appLast = $ap
         $tot = [int]$j.appTot
         if ($tot -gt 1) { $pct = 100.0 * (([int]$j.appIdx - 1) + $ap / 100.0) / $tot; $approx = $true } else { $pct = $ap }
-        if ($j.app) {
-            $lbl = [string]$j.app
+        $nmx = $j.app
+        if (-not $nmx -and $j.phase -eq 'download' -and $j.step) { $nmx = [string]$j.step.label }
+        if ($nmx) {
+            $lbl = [string]$nmx
             if ($tot -gt 1) { $lbl += ('  ({0} of {1})' -f $j.appIdx, $tot) }
             if ($script:wgQ) { $lbl += ('  -  queue {0}/{1}' -f $script:wgQ.n, $script:wgQ.total) }
             $c.WgAppRow.Visibility = 'Visible'
+            $dlTxt = ''
+            if ($j.phase -eq 'download' -and $j.dlB -gt 0 -and -not $j.appDone) {
+                $mb = '{0:0.0}' -f ($j.dlB / 1MB)
+                if ($j.dlT -gt 0) { $mb += (' / {0:0.0} MB' -f ($j.dlT / 1MB)) } else { $mb += ' MB' }
+                if ($j.spd -gt 0) { $mb += ('  @ {0:0.0} MB/s' -f ($j.spd / 1MB)) }
+                $dlTxt = $mb
+            }
             $c.WgAppTxt.Text = $lbl
             $c.WgAppBar.Value = [double]$ap
-            $c.WgAppPct.Text = $(if ($apApprox) { '~{0:0}%' -f $ap } else { '{0:0}%' -f $ap })
+            $pTxt = $(if ($apApprox) { '~{0:0}%' -f $ap } else { '{0:0}%' -f $ap })
+            if ($dlTxt) { $c.WgAppPct.Text = $dlTxt + '   ' + $pTxt; $c.WgAppTxt.Margin = '0,0,230,0' } else { $c.WgAppPct.Text = $pTxt; $c.WgAppTxt.Margin = '0,0,56,0' }
         }
     } else {
         $pct = 90 * (1 - [math]::Exp(-$j.t0.Elapsed.TotalSeconds / 10)); $approx = $true
+    }
+    if ($j.model -ne 'install') {
+        if ($j.phase -eq 'download' -and $j.dlB -gt 0 -and $j.step) {
+            $dm = '{0:0.0}' -f ($j.dlB / 1MB)
+            if ($j.dlT -gt 0) { $dm += (' / {0:0.0} MB' -f ($j.dlT / 1MB)) } else { $dm += ' MB' }
+            if ($j.spd -gt 0) { $dm += ('  @ {0:0.0} MB/s' -f ($j.spd / 1MB)) }
+            $c.WgAppRow.Visibility = 'Visible'; $c.WgAppTxt.Text = [string]$j.step.label; $c.WgAppTxt.Margin = '0,0,230,0'
+            $c.WgAppBar.Value = [double]$j.dl; $c.WgAppPct.Text = $dm + '   ' + ('{0:0}%' -f $j.dl)
+        }
     }
     if ($pct -lt $j.lastPct) { $pct = $j.lastPct }
     $j.lastPct = $pct
@@ -10370,6 +10597,8 @@ function Poll-Job {
             elseif ($a.type -eq 'bg') { Poll-Bg $j $a }
         }
         if ($script:job) {
+            if ($j.trim -and -not $j.cur) { $j.trim = $false }
+            if ($j.trim -and ([Environment]::TickCount - [int]$j.lastTrim) -gt 15000) { $j.trim = $false; $j.lastTrim = [Environment]::TickCount; [GC]::Collect(); if ($Api) { try { [void]$Api::SetProcessWorkingSetSize([Diagnostics.Process]::GetCurrentProcess().Handle, [IntPtr]::new(-1), [IntPtr]::new(-1)) } catch {} } }
             Wg-Estimate $j
             $now = [Environment]::TickCount
             if ($now - $j.lastUi -gt 200) { $j.lastUi = $now; WgFlush }
@@ -10443,7 +10672,7 @@ function Set-7ZipDefaults {
 # ---- actions ----
 function Install-VcAio {
     # direct "latest release" link: always abbodi1406's newest build, one request, no GitHub API / rate limit
-    $tmp = Join-Path $env:TEMP 'VisualCppRedist_AIO_x86_x64.exe'
+    $tmp = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'VisualCppRedist_AIO_x86_x64.exe'
     $url = 'https://github.com/abbodi1406/vcredist/releases/latest/download/VisualCppRedist_AIO_x86_x64.exe'
     $steps = @(
         @{ t = 'bg'; label = 'Downloading the latest VC++ AIO (abbodi1406)'; script = $httpScript; args = @($url, $tmp); dl = $true },
@@ -10475,6 +10704,20 @@ function Get-NvClean {
 }
 # ---- apps that are downloaded by a small helper script (always the newest version) ----
 $slimmerScript = @'
+function Get-EzFile([string]$Uri, [string]$Out, $Headers) {
+    $rq = [Net.HttpWebRequest]::Create($Uri); $rq.AllowAutoRedirect = $true; $rq.Timeout = 30000; $rq.ReadWriteTimeout = 60000
+    $rq.UserAgent = 'Mozilla/5.0'
+    if ($Headers) { foreach ($k in @($Headers.Keys)) { if ($k -eq 'User-Agent') { $rq.UserAgent = [string]$Headers[$k] } elseif ($k -eq 'Referer') { $rq.Referer = [string]$Headers[$k] } elseif ($k -eq 'Accept') { $rq.Accept = [string]$Headers[$k] } else { $rq.Headers[$k] = [string]$Headers[$k] } } }
+    $rs = $rq.GetResponse(); $tot = [double]$rs.ContentLength; $in = $rs.GetResponseStream(); $fs = [IO.File]::Create($Out)
+    try {
+        $buf = New-Object byte[] 262144; $sw = [Diagnostics.Stopwatch]::StartNew(); $read = 0.0; $last = 0
+        while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+            $fs.Write($buf, 0, $n); $read += $n
+            if ($sw.ElapsedMilliseconds - $last -ge 400 -and $tot -gt 0) { $last = $sw.ElapsedMilliseconds; Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+        }
+        if ($tot -gt 0) { Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+    } finally { $fs.Close(); $in.Close(); $rs.Close() }
+}
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -10485,8 +10728,8 @@ $a = $r.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1
 if (-not $a) { $a = $r.assets | Select-Object -First 1 }
 if (-not $a) { throw 'No download was found in the latest release.' }
 Write-Output ('Downloading ' + $a.name)
-$f = Join-Path $env:TEMP $a.name
-Invoke-WebRequest -Uri $a.browser_download_url -OutFile $f -UseBasicParsing -Headers @{ 'User-Agent' = 'EpicZoneToolbox' }
+$f = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') $a.name
+Get-EzFile $a.browser_download_url $f @{ 'User-Agent' = 'EpicZoneToolbox' }
 $dest = Join-Path ([Environment]::GetFolderPath('Desktop')) 'RadeonSoftwareSlimmer'
 if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
@@ -10497,24 +10740,38 @@ $exe = Get-ChildItem -LiteralPath $dest -Recurse -Filter '*.exe' | Select-Object
 if ($exe) { Write-Output ('Start it from: ' + $exe.FullName) }
 '@
 $kombScript = @'
+function Get-EzFile([string]$Uri, [string]$Out, $Headers) {
+    $rq = [Net.HttpWebRequest]::Create($Uri); $rq.AllowAutoRedirect = $true; $rq.Timeout = 30000; $rq.ReadWriteTimeout = 60000
+    $rq.UserAgent = 'Mozilla/5.0'
+    if ($Headers) { foreach ($k in @($Headers.Keys)) { if ($k -eq 'User-Agent') { $rq.UserAgent = [string]$Headers[$k] } elseif ($k -eq 'Referer') { $rq.Referer = [string]$Headers[$k] } elseif ($k -eq 'Accept') { $rq.Accept = [string]$Headers[$k] } else { $rq.Headers[$k] = [string]$Headers[$k] } } }
+    $rs = $rq.GetResponse(); $tot = [double]$rs.ContentLength; $in = $rs.GetResponseStream(); $fs = [IO.File]::Create($Out)
+    try {
+        $buf = New-Object byte[] 262144; $sw = [Diagnostics.Stopwatch]::StartNew(); $read = 0.0; $last = 0
+        while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+            $fs.Write($buf, 0, $n); $read += $n
+            if ($sw.ElapsedMilliseconds - $last -ge 400 -and $tot -gt 0) { $last = $sw.ElapsedMilliseconds; Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+        }
+        if ($tot -gt 0) { Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+    } finally { $fs.Close(); $in.Close(); $rs.Close() }
+}
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
-$f = Join-Path $env:TEMP 'EZ_kombustor.bin'
+$f = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_kombustor.bin'
 Write-Output 'Downloading the latest MSI Kombustor (64-bit)...'
-try { Invoke-WebRequest -Uri 'https://www.geeks3d.com/dl/get/837' -OutFile $f -UseBasicParsing -Headers @{ 'User-Agent' = $ua } }
+try { Get-EzFile 'https://www.geeks3d.com/dl/get/837' $f @{ 'User-Agent' = $ua } }
 catch { Write-Output 'The direct download was refused - opening the official page instead.'; Start-Process 'https://msikombustor.com/download/'; exit 0 }
 $fs = [IO.File]::OpenRead($f); $b1 = $fs.ReadByte(); $b2 = $fs.ReadByte(); $fs.Close()
 if ($b1 -eq 0x50 -and $b2 -eq 0x4B) {
-    $z = Join-Path $env:TEMP 'EZ_kombustor.zip'
+    $z = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_kombustor.zip'
     Move-Item -LiteralPath $f -Destination $z -Force
     $dest = Join-Path ([Environment]::GetFolderPath('Desktop')) 'MSI_Kombustor'
     Expand-Archive -LiteralPath $z -DestinationPath $dest -Force
     Remove-Item -LiteralPath $z -Force -ErrorAction SilentlyContinue
     Write-Output ('Extracted to ' + $dest)
 } elseif ($b1 -eq 0x4D -and $b2 -eq 0x5A) {
-    $e = Join-Path $env:TEMP 'EZ_Kombustor_setup.exe'
+    $e = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_Kombustor_setup.exe'
     Move-Item -LiteralPath $f -Destination $e -Force
     Write-Output 'Starting the Kombustor installer - finish it in its window.'
     $p = Start-Process -FilePath $e -Wait -PassThru
@@ -10527,6 +10784,20 @@ if ($b1 -eq 0x50 -and $b2 -eq 0x4B) {
 }
 '@
 $rtScript = @'
+function Get-EzFile([string]$Uri, [string]$Out, $Headers) {
+    $rq = [Net.HttpWebRequest]::Create($Uri); $rq.AllowAutoRedirect = $true; $rq.Timeout = 30000; $rq.ReadWriteTimeout = 60000
+    $rq.UserAgent = 'Mozilla/5.0'
+    if ($Headers) { foreach ($k in @($Headers.Keys)) { if ($k -eq 'User-Agent') { $rq.UserAgent = [string]$Headers[$k] } elseif ($k -eq 'Referer') { $rq.Referer = [string]$Headers[$k] } elseif ($k -eq 'Accept') { $rq.Accept = [string]$Headers[$k] } else { $rq.Headers[$k] = [string]$Headers[$k] } } }
+    $rs = $rq.GetResponse(); $tot = [double]$rs.ContentLength; $in = $rs.GetResponseStream(); $fs = [IO.File]::Create($Out)
+    try {
+        $buf = New-Object byte[] 262144; $sw = [Diagnostics.Stopwatch]::StartNew(); $read = 0.0; $last = 0
+        while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+            $fs.Write($buf, 0, $n); $read += $n
+            if ($sw.ElapsedMilliseconds - $last -ge 400 -and $tot -gt 0) { $last = $sw.ElapsedMilliseconds; Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+        }
+        if ($tot -gt 0) { Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+    } finally { $fs.Close(); $in.Close(); $rs.Close() }
+}
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -10537,10 +10808,10 @@ try {
     $as = @($rel.assets | Where-Object { $_.name -match '\.zip$' })[0]
     if (-not $as) { $as = @($rel.assets | Where-Object { $_.name -match '\.exe$' })[0] }
     if (-not $as) { throw 'no download file in the release' }
-    $dir = Join-Path $env:TEMP 'EZ_RadeonTuner'; New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $dir = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_RadeonTuner'; New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $f = Join-Path $dir $as.name
     Write-Output ('Downloading ' + $as.name + ' (' + $rel.tag_name + ')...')
-    Invoke-WebRequest -Uri $as.browser_download_url -OutFile $f -UseBasicParsing -Headers $h
+    Get-EzFile $as.browser_download_url $f $h
     $dest = Join-Path $env:ProgramFiles 'RadeonTuner'
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
     if ($f -like '*.zip') { Expand-Archive -LiteralPath $f -DestinationPath $dest -Force } else { Copy-Item -LiteralPath $f -Destination $dest -Force }
@@ -10558,12 +10829,26 @@ try {
 }
 '@
 $dxScript = @'
+function Get-EzFile([string]$Uri, [string]$Out, $Headers) {
+    $rq = [Net.HttpWebRequest]::Create($Uri); $rq.AllowAutoRedirect = $true; $rq.Timeout = 30000; $rq.ReadWriteTimeout = 60000
+    $rq.UserAgent = 'Mozilla/5.0'
+    if ($Headers) { foreach ($k in @($Headers.Keys)) { if ($k -eq 'User-Agent') { $rq.UserAgent = [string]$Headers[$k] } elseif ($k -eq 'Referer') { $rq.Referer = [string]$Headers[$k] } elseif ($k -eq 'Accept') { $rq.Accept = [string]$Headers[$k] } else { $rq.Headers[$k] = [string]$Headers[$k] } } }
+    $rs = $rq.GetResponse(); $tot = [double]$rs.ContentLength; $in = $rs.GetResponseStream(); $fs = [IO.File]::Create($Out)
+    try {
+        $buf = New-Object byte[] 262144; $sw = [Diagnostics.Stopwatch]::StartNew(); $read = 0.0; $last = 0
+        while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+            $fs.Write($buf, 0, $n); $read += $n
+            if ($sw.ElapsedMilliseconds - $last -ge 400 -and $tot -gt 0) { $last = $sw.ElapsedMilliseconds; Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+        }
+        if ($tot -gt 0) { Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+    } finally { $fs.Close(); $in.Close(); $rs.Close() }
+}
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$f = Join-Path $env:TEMP 'dxwebsetup.exe'
+$f = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'dxwebsetup.exe'
 Write-Output 'Downloading the DirectX End-User Runtime web installer from Microsoft...'
-Invoke-WebRequest -Uri 'https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe' -OutFile $f -UseBasicParsing -Headers @{ 'User-Agent' = 'Mozilla/5.0' }
+Get-EzFile 'https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe' $f @{ 'User-Agent' = 'Mozilla/5.0' }
 Write-Output 'Installing DirectX (downloads the legacy D3DX / XAudio files)...'
 $p = Start-Process -FilePath $f -ArgumentList '/Q' -Wait -PassThru
 Write-Output ('Installer exit code: ' + $p.ExitCode)
@@ -10571,6 +10856,20 @@ Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
 exit $p.ExitCode
 '@
 $chipScript = @'
+function Get-EzFile([string]$Uri, [string]$Out, $Headers) {
+    $rq = [Net.HttpWebRequest]::Create($Uri); $rq.AllowAutoRedirect = $true; $rq.Timeout = 30000; $rq.ReadWriteTimeout = 60000
+    $rq.UserAgent = 'Mozilla/5.0'
+    if ($Headers) { foreach ($k in @($Headers.Keys)) { if ($k -eq 'User-Agent') { $rq.UserAgent = [string]$Headers[$k] } elseif ($k -eq 'Referer') { $rq.Referer = [string]$Headers[$k] } elseif ($k -eq 'Accept') { $rq.Accept = [string]$Headers[$k] } else { $rq.Headers[$k] = [string]$Headers[$k] } } }
+    $rs = $rq.GetResponse(); $tot = [double]$rs.ContentLength; $in = $rs.GetResponseStream(); $fs = [IO.File]::Create($Out)
+    try {
+        $buf = New-Object byte[] 262144; $sw = [Diagnostics.Stopwatch]::StartNew(); $read = 0.0; $last = 0
+        while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+            $fs.Write($buf, 0, $n); $read += $n
+            if ($sw.ElapsedMilliseconds - $last -ge 400 -and $tot -gt 0) { $last = $sw.ElapsedMilliseconds; Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+        }
+        if ($tot -gt 0) { Write-Output ('{0:0.0} MB / {1:0.0} MB' -f ($read / 1MB), ($tot / 1MB)) }
+    } finally { $fs.Close(); $in.Close(); $rs.Close() }
+}
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -10587,14 +10886,14 @@ $best = $urls | Select-Object -Unique | Sort-Object { [version]([regex]::Match($
 if (-not $best) { Write-Output 'Could not find the installer link - opening the AMD page instead.'; Start-Process 'https://www.amd.com/en/support/download/drivers.html'; exit 0 }
 Write-Output ('Found: ' + $best)
 $f = Join-Path ([Environment]::GetFolderPath('Desktop')) ([IO.Path]::GetFileName($best))
-try { Invoke-WebRequest -Uri $best -OutFile $f -UseBasicParsing -Headers @{ 'User-Agent' = $ua; 'Referer' = 'https://www.amd.com/' } }
+try { Get-EzFile $best $f @{ 'User-Agent' = $ua; 'Referer' = 'https://www.amd.com/' } }
 catch { Write-Output ('Download was refused (' + $_.Exception.Message + ') - opening the AMD page instead.'); Start-Process 'https://www.amd.com/en/support/download/drivers.html'; exit 0 }
 Write-Output ('Saved to your Desktop: ' + $f)
 Write-Output 'Starting the AMD installer - continue it in its window.'
 Start-Process -FilePath $f
 '@
 function Install-ScriptApp([string]$name, [string]$appId, [string]$body) {
-    $dir = Join-Path $env:TEMP ('EZ_' + $appId)
+    $dir = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') ('EZ_' + $appId)
     $ps1 = Join-Path $dir 'run.ps1'
     try { New-Item -ItemType Directory -Force -Path $dir | Out-Null; Set-Content -LiteralPath $ps1 -Value $body -Encoding ASCII } catch { WgLog ('Could not write the helper: ' + $_.Exception.Message); return }
     $steps = @(@{ t = 'proc'; label = ('Downloading the latest ' + $name); exe = "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe"; args = ('-NoProfile -ExecutionPolicy Bypass -File "' + $ps1 + '"'); capture = $true; inst = $true; okCodes = @(0, 1641, 3010); app = $name })
@@ -11041,7 +11340,7 @@ function Wg-Redo {
 }
 function Install-Winget {
     $script:wgFixFailed = $true     # stays true unless the whole install job succeeds
-    $dir = Join-Path $env:TEMP 'EZ_winget'
+    $dir = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_winget'
     $bundle = Join-Path $dir 'AppInstaller.msixbundle'
     $zip = Join-Path $dir 'deps.zip'
     $depDir = Join-Path $dir 'deps'
@@ -11102,7 +11401,7 @@ exit 0
 # 1) already there? (re-register it in case it is broken)  2) Microsoft's own 'wsreset -i'  3) GitHub pack (abbodi1406's Add-Store pack, pinned commit + SHA-256 checked, Microsoft-signed packages)
 function Test-StorePkg { try { return [bool](Get-AppxPackage -AllUsers -Name Microsoft.WindowsStore -ErrorAction Stop) } catch { return $false } }
 function Add-Store {
-    $dir = Join-Path $env:TEMP 'EZ_store'
+    $dir = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_store'
     $base = 'https://raw.githubusercontent.com/kkkgo/LTSC-Add-MicrosoftStore/71c27702f55b7d5623b420f04be5b8d8b2617905/'
     $files = @(
         @{ remote = 'Microsoft.WindowsStore_11809.1001.713.0_neutral_~_8wekyb3d8bbwe.AppxBundle'; local = 'store.appxbundle'; size = 50262573; sha = '4dad83caa1d1b6934d12ba1ff3badbcbb938979c96acaae095d522d3a03b2db9' },
@@ -11437,6 +11736,8 @@ function Set-AppShortcutIcons([string]$ico) {
 $script:ThemeSw = @{ original = 'SwThemeO'; amoled = 'SwThemeA'; flat = 'SwThemeF'; vice = 'SwThemeV'; nothing = 'SwThemeN' }
 $script:ThemeNames = @{ original = 'Original'; amoled = 'Amoled Vista 3D'; flat = 'Amoled'; vice = 'Vice City'; nothing = 'Nothing OS' }
 function Restart-App {
+    # marker for run.ps1's cleanup helper: "a new copy is about to start, do not delete the temp folder yet"
+    try { [IO.File]::WriteAllText((Join-Path $Dir '.restart'), '1') } catch {}
     $arg = '/c timeout /t 2 /nobreak >nul & start "" ' + (Get-SelfLaunch)
     try { Start-Process -FilePath cmd.exe -WindowStyle Hidden -ArgumentList $arg } catch { SSay "Could not restart: $($_.Exception.Message)"; return }
     $script:reallyExit = $true; $win.Close()
@@ -11452,12 +11753,112 @@ function Set-ThemeChoice([string]$new) {
     if ($Cfg['theme'] -eq $new) { return }
     $Cfg['theme'] = $new; Save-Cfg
     $r = [Windows.MessageBox]::Show(('Theme set to ' + $script:ThemeNames[$new] + ".`n`nRestart the toolbox now to apply it?"), 'EpicZone Toolbox - Themes', 'YesNo', 'Question')
-    if ($r -eq 'Yes') {
-        $arg = '/c timeout /t 2 /nobreak >nul & start "" ' + (Get-SelfLaunch)
-        try { Start-Process -FilePath cmd.exe -WindowStyle Hidden -ArgumentList $arg } catch { SSay "Could not restart: $($_.Exception.Message)"; return }
-        $script:reallyExit = $true; $win.Close()
-    }
+    if ($r -eq 'Yes') { Restart-App }
 }
+$c.VerTxt.Text = 'v' + $script:TbVer
+
+function New-SetLinks {
+    $h = $c.SetLinks; $h.Children.Clear()
+    $mkLbl = { param($t) $x = New-Object Windows.Controls.TextBlock; $x.Text = $t; $x.FontSize = 9.5; $x.FontWeight = 'SemiBold'; $x.Foreground = $bc.ConvertFromString('#C9B49A'); $x.Margin = New-Object Windows.Thickness 2, 8, 0, 4; $x }
+    $mkCopy = { param($txt, $tip)
+        $g = New-Object Windows.Controls.Grid; $g.Margin = New-Object Windows.Thickness 0, 0, 0, 4
+        $c0 = New-Object Windows.Controls.ColumnDefinition; $c0.Width = [Windows.GridLength]::Auto; [void]$g.ColumnDefinitions.Add($c0)
+        $c1 = New-Object Windows.Controls.ColumnDefinition; $c1.Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star); [void]$g.ColumnDefinitions.Add($c1)
+        $b = New-Object Windows.Controls.Button; $b.Style = $win.FindResource('GlowNS'); $b.Width = 30; $b.Height = 26; $b.Margin = New-Object Windows.Thickness 0, 0, 6, 0
+        $b.FontFamily = New-Object Windows.Media.FontFamily 'Segoe MDL2 Assets'; $b.FontSize = 12; $b.Content = [string][char]0xE8C8; $b.ToolTip = $tip; $b.Tag = $txt
+        $b.Add_Click({ param($s, $e) try { [Windows.Clipboard]::SetText([string]$s.Tag); SSay 'Copied.' } catch { SSay 'Could not copy.' } })
+        $t = New-Object Windows.Controls.TextBox; $t.Text = $txt; $t.IsReadOnly = $true; $t.Height = 26; $t.FontSize = 10; $t.FontFamily = New-Object Windows.Media.FontFamily 'Consolas'
+        $t.VerticalContentAlignment = 'Center'; $t.Padding = New-Object Windows.Thickness 6, 0, 6, 0
+        $t.Background = $bc.ConvertFromString('#14151F'); $t.Foreground = $bc.ConvertFromString('#E6E6F0'); $t.BorderBrush = $bc.ConvertFromString('#3A3D5C')
+        [Windows.Controls.Grid]::SetColumn($b, 0); [Windows.Controls.Grid]::SetColumn($t, 1)
+        [void]$g.Children.Add($b); [void]$g.Children.Add($t); $g
+    }
+    [void]$h.Children.Add((& $mkLbl 'RUN THE TOOLBOX ANYWHERE (PowerShell, as admin)'))
+    [void]$h.Children.Add((& $mkCopy 'irm "https://tinyurl.com/EpiczoneTool" | iex' 'Copy the short command'))
+    [void]$h.Children.Add((& $mkCopy 'irm "https://raw.githubusercontent.com/WindowsTools2077/EpicZone_Toolbox/main/run.ps1" | iex' 'Copy the full GitHub command'))
+    [void]$h.Children.Add((& $mkLbl 'LINKS'))
+    $row = New-Object Windows.Controls.StackPanel; $row.Orientation = 'Horizontal'
+    $mkLogo = { param($geoms, $tip, $url)
+        $b = New-Object Windows.Controls.Button; $b.Style = $win.FindResource('GlowNS'); $b.Width = 46; $b.Height = 34; $b.Margin = New-Object Windows.Thickness 0, 0, 8, 0; $b.ToolTip = $tip; $b.Tag = $url
+        $vb = New-Object Windows.Controls.Viewbox; $vb.Width = 20; $vb.Height = 20
+        $cv = New-Object Windows.Controls.Canvas; $cv.Width = 24; $cv.Height = 24
+        foreach ($gx in $geoms) {
+            $pa = New-Object Windows.Shapes.Path; $pa.Data = [Windows.Media.Geometry]::Parse($gx[0]); $pa.Fill = $bc.ConvertFromString($gx[1]); [void]$cv.Children.Add($pa)
+        }
+        $vb.Child = $cv; $b.Content = $vb
+        $b.Add_Click({ param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} })
+        $b }
+    [void]$row.Children.Add((& $mkLogo @(, @('M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12z', '#F0F0F0')) 'GitHub - EpicZone_Toolbox' 'https://github.com/WindowsTools2077/EpicZone_Toolbox'))
+    [void]$row.Children.Add((& $mkLogo @(@('M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106z', '#003087'), @('M21.222 6.917a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h4.149c.49 0 .907-.355.984-.84l.04-.21.78-4.95.05-.27a.99.99 0 0 1 .984-.84h.62c4.01 0 7.15-1.63 8.07-6.34.38-1.97.18-3.62-.83-4.78z', '#009CDE')) 'PayPal - support the project' 'https://www.paypal.com/paypalme/epiczone3'))
+    [void]$h.Children.Add($row)
+    [void]$h.Children.Add((& $mkLbl 'SOLANA (SOL) WALLET'))
+    [void]$h.Children.Add((& $mkCopy '38p1ndE7ScoZmDj66iPVFH5aL6A367uCgpRhzcnqJkqm' 'Copy the Solana address'))
+}
+New-SetLinks
+
+function Get-NextVer([string]$v) {
+    $p = $v.Split('.'); $ma = [int]$p[0]; $mi = [int]$p[1] + 1
+    if ($mi -gt 9) { $ma++; $mi = 0 }
+    ('{0}.{1}' -f $ma, $mi)
+}
+$script:UpdBusy = $false
+$c.BtnUpd.Add_Click({
+    if ($script:UpdBusy) { return }
+    $script:UpdBusy = $true; $c.BtnUpd.ToolTip = 'Checking...'; $c.BtnUpd.Opacity = 0.5
+    $scr = {
+        param($cur, $repo)
+        try { [Net.ServicePointManager]::SecurityProtocol = 3072 -bor 12288 } catch {}
+        $p = $cur.Split('.'); $ma = [int]$p[0]; $mi = [int]$p[1]
+        $latest = ''
+        for ($n = 0; $n -lt 12; $n++) {
+            $mi++; if ($mi -gt 9) { $ma++; $mi = 0 }
+            $v = '{0}.{1}' -f $ma, $mi
+            $code = 0; $err = ''
+            $u = $repo + '/releases/tag/' + $v
+            # 1) .NET request
+            try {
+                $rq = [Net.HttpWebRequest]::Create($u)
+                $rq.Method = 'GET'; $rq.UserAgent = 'EpicZoneToolbox-update'; $rq.Timeout = 12000; $rq.AllowAutoRedirect = $true
+                $rs = $rq.GetResponse(); $code = [int]$rs.StatusCode; $rs.Close()
+            } catch [Net.WebException] {
+                if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode } else { $err = $_.Exception.Message }
+            } catch { $err = $_.Exception.Message }
+            # 2) Invoke-WebRequest, 3) curl.exe (Windows' own TLS) - for systems where the .NET request is blocked
+            if (-not $code) {
+                try { $r2 = Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 12 -Headers @{ 'User-Agent' = 'EpicZoneToolbox-update' }; $code = [int]$r2.StatusCode }
+                catch { if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode } }
+            }
+            if (-not $code) {
+                try {
+                    $cx = Join-Path $env:windir 'System32\curl.exe'
+                    if (Test-Path -LiteralPath $cx) { $o = & $cx -s -L -m 15 -o NUL -w '%{http_code}' -A 'EpicZoneToolbox-update' $u 2>$null; if ([string]$o -match '^\d{3}$') { $code = [int]$o } }
+                } catch {}
+            }
+            if ($code) { $err = '' }
+            if ($err) { return 'ERR|' + $err }
+            if ($code -eq 200) { $latest = $v; continue }
+            if ($code -eq 404) { break }
+            return 'ERR|GitHub answered HTTP ' + $code
+        }
+        if ($latest) { 'NEW|' + $latest } else { 'NONE|' + $cur }
+    }
+    Start-Async $scr @($script:TbVer, $script:RepoUrl) {
+        param($res)
+        $script:UpdBusy = $false; $c.BtnUpd.ToolTip = 'Check for a new version of the toolbox'; $c.BtnUpd.Opacity = 1
+        $r = [string]($res | Select-Object -First 1)
+        $t = 'EpicZone Toolbox - Update'
+        if ($r -like 'NEW|*') {
+            $v = $r.Substring(4)
+            $a = [Windows.MessageBox]::Show(("A new version is available: v{0}`n(you have v{1}).`n`nOpen the download page?" -f $v, $script:TbVer), $t, 'YesNo', 'Information')
+            if ($a -eq 'Yes') { try { Start-Process ($script:RepoUrl + '/releases/tag/' + $v) } catch {} }
+        } elseif ($r -like 'NONE|*') {
+            [void][Windows.MessageBox]::Show(("You are on the latest version (v{0})." -f $script:TbVer), $t, 'OK', 'Information')
+        } else {
+            $m = $r; if ($m -like 'ERR|*') { $m = $m.Substring(4) }
+            [void][Windows.MessageBox]::Show(("Could not check for updates.`n`nCheck your internet connection and try again.`n`n(" + $m + ')'), $t, 'OK', 'Warning')
+        }
+    }
+})
 foreach ($k in $script:ThemeSw.Keys) { $c[$script:ThemeSw[$k]].IsChecked = ($k -eq $Cfg['theme']) }
 $c.SwThemeO.Add_Click({ Set-ThemeChoice 'original' })
 $c.SwThemeA.Add_Click({ Set-ThemeChoice 'amoled' })
@@ -11889,7 +12290,7 @@ function Un-Run {
     if ($sel.Count -gt 12) { $names += ("`n... and {0} more" -f ($sel.Count - 12)) }
     $r = [Windows.MessageBox]::Show(("Uninstall {0} item(s)?`n`n{1}`n`nRunning apps are force-closed first. After the uninstaller runs, the leftovers (install folder, registry keys, services, tasks, startup entries) are removed too, like Revo Uninstaller. If an app has no working uninstaller its files are removed directly." -f $sel.Count, $names), 'EpicZone Toolbox - Uninstall', 'YesNo', 'Warning')
     if ($r -ne 'Yes') { return }
-    $dir = Join-Path $env:TEMP 'EZ_uninstall'
+    $dir = Join-Path (Join-Path $env:ProgramData 'EpicZoneToolbox\dl') 'EZ_uninstall'
     $ps1 = Join-Path $dir 'run.ps1'; $json = Join-Path $dir 'list.json'
     try {
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
