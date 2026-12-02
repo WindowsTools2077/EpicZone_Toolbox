@@ -86,7 +86,7 @@ Download `EpicZoneToolbox.ps1`, right-click it → **Run with PowerShell**.
 | 📦 | **DOWNLOAD** | Install apps with a queue, **live MB/s**, parallel direct downloads, update check, GPU driver checks (NVIDIA / Intel / AMD), live search |
 | 🗑️ | **UNINSTALL** | Remove normal programs and Windows (UWP) apps, **RECOMMENDED** button for bloat, Norton / McAfee and OEM trial software |
 | 🎮 | **GPU ASSIGN** | Choose which graphics card each app uses |
-| 🧰 | **TOOLS** | Right-click helpers, Arabic paste, Genshin skipper, external scripts |
+| 🧰 | **TOOLS** | Right-click helpers, win+r shortcuts, Arabic paste, Genshin skipper, external scripts |
 
 <details>
 <summary><b>🤖 AI TWEAKER in detail</b></summary>
