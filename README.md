@@ -5,11 +5,12 @@
 <h1 align="center">EPICZONE TOOLBOX &lt;3</h1>
 
 <p align="center">
-  <b>Windows tweaks, debloat, driver checks, app installs and handy tools &mdash; in one dark, fast app.</b>
+  <b>Windows tweaks, debloat, driver checks, app installs and handy tools &mdash; in one app.</b>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/Version-1.2-9b59ff" alt="v1.2">
   <img src="https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white" alt="PowerShell 5.1">
   <img src="https://img.shields.io/badge/Runs%20as-Administrator-9b59ff" alt="Runs as administrator">
   <img src="https://img.shields.io/badge/Installer-.exe-ffd24f" alt="Installer exe">
@@ -48,16 +49,38 @@ Download `EpicZoneToolbox.ps1`, right-click it → **Run with PowerShell**.
 
 ---
 
+## 🔥 Epic Playbook :3
+
+> **One click, about 10 minutes: a stock Windows drops from ~166 running processes to ~80 and uses about 1 GB less RAM.**
+> *(Measured on a fresh Windows install. Your numbers depend on your PC and drivers.)*
+
+| | Stock Windows | After the Playbook |
+|---|:--:|:--:|
+| Running processes | ~166 | **~80** |
+| RAM used at idle | baseline | **about -1 GB** |
+| Time to apply | - | **~10 min** |
+
+**What it does:** Recommended tweaks, strict privacy, **Optimized Services**, Fast Shutdown / Fast Boot, Start-menu clean-up, instant switches, classic mouse / keyboard tweaks, black theme, NVIDIA no-VRR profile (NVIDIA GPUs only), bloat-app removal and a clean taskbar. A live `Applying` window shows the step (1/10...) and the percentage.
+
+**Safe by design:**
+- ✅ **Sign-in keeps working** (Microsoft account and local account)
+- ✅ **Nothing is deleted for good**: services are only set to disabled and policies are plain registry values, so you can switch everything back on later with the toolbox or by hand in **regedit** / `services.msc`
+- ✅ A **restore point** is created first
+- ✅ Clipboard history is left enabled
+- ⚠️ Save your work first: Explorer restarts at the end and you can reboot right away (10 s countdown) or later
+
+---
+
 ## ✨ What is inside
 
 | | Tab | What it does |
 |:--:|---|---|
-| 🏠 | **HOME** | Live dashboard: CPU, RAM, disk and temperature |
+| 🏠 | **HOME** | Fast live dashboard: flat CPU / RAM bars, compact hardware card, drives with `<` `>` pager, quick actions |
 | 🌐 | **NETWORK** | Network tweaks with a one-click **reset to stock**, **random hardware address** switch, **saved Wi-Fi passwords** viewer |
 | 🖱️ | **MOUSE** | Mouse tweaks |
 | ⌨️ | **KEYBOARD** | Keyboard tweaks (sticky keys / filter keys popups and more) |
-| 🪟 | **WINDOWS** | Gaming, processor, background, Windows Update, security, theme and Explorer tweaks, **Debloat**, **Edge remover**, NVIDIA profile import |
-| 🤖 | **AI TWEAKER** | **Epic Playbook** (one click full setup) and **QCM** (quick questions, applies only what fits you) |
+| 🪟 | **WINDOWS** | Gaming, processor, background, Windows Update, security, theme and Explorer tweaks, **Optimized Services**, **Fast Shutdown / Fast Boot**, **Debloat**, **Edge remover**, NVIDIA profile import |
+| 🤖 | **AI TWEAKER** | **Epic Playbook** (one click full setup, ~166 → ~80 processes) and **QCM** (quick questions, applies only what fits you) |
 | 🚦 | **STARTUP** | Startup apps and scheduled tasks with instant on/off checkboxes |
 | 🎁 | **TWITCH** | Giveaway: read chat names (anonymous, read-only) |
 | 📦 | **DOWNLOAD** | Install apps with a queue, **live MB/s**, parallel direct downloads, update check, GPU driver checks (NVIDIA / Intel / AMD), live search |
@@ -70,7 +93,7 @@ Download `EpicZoneToolbox.ps1`, right-click it → **Run with PowerShell**.
 
 <br>
 
-- **EPIC PLAYBOOK**: applies the Recommended tweaks, strict privacy, Start-menu clean-up, instant switches, classic mouse / keyboard tweaks, black theme, NVIDIA no-VRR profile (NVIDIA GPUs only) and removes bloat apps. A progress window shows the percentage, Explorer restarts at the end and you can reboot (10 s countdown) or do it later.
+- **EPIC PLAYBOOK**: applies the Recommended tweaks, strict privacy, Start-menu clean-up, instant switches, classic mouse / keyboard tweaks, black theme, NVIDIA no-VRR profile (NVIDIA GPUs only) and removes bloat apps. A progress window shows `Applying` with a step counter (1/10...) and a smooth percentage, Explorer restarts at the end and you can reboot (10 s countdown) or do it later.
 - **QCM**: a few fast yes / no questions in random order (night work, big text, OLED, old Windows 10 look, photo / video work, smooth feel, clean Explorer). **Nothing is applied until the last answer.**
 - Not everything is undoable in one click: save your work first.
 
@@ -104,7 +127,7 @@ Download `EpicZoneToolbox.ps1`, right-click it → **Run with PowerShell**.
 - 🚀 **Easy Upload** (right-click any file): BuzzHeavier, Gofile, ZeroFS. The fast pop-up opens instantly; **several files open in one compact window** with a pause button each. Window size **100% / 125% / 150%**.
 - 📁 **Add to a folder** (right-click): select files, type a name, they are moved into a new folder. The popup opens instantly.
 - 📋 **Pastebin uploader**: right-click a text file → instant popup (background host). Optional account login, API key and password boxes with a show / hide eye.
-- 🔤 **Arabic Paste**: for old apps that cannot shape Arabic text (old Photoshop...). Copy, press the shortcut, paste.
+- 🔤 **Arabic Paste**: for old apps that cannot shape Arabic text (old Photoshop...). Copy, press the shortcut, paste. Starts silently through a small generated `.exe` (no PowerShell window).
 - ⚔️ **Genshin Story Skipper**: press the trigger key in Genshin Impact, put the cursor on the dialogue choices and it auto-clicks. Stop with the same key, left/right click, Shift or Alt. Gets its own tray icon and a desktop shortcut.
 - 🔗 **External scripts** (open in their own PowerShell window, hover a button to see what it does):
   - **CTT Tweaks** and **CTT Experimental** (WinUtil)
@@ -119,12 +142,50 @@ Download `EpicZoneToolbox.ps1`, right-click it → **Run with PowerShell**.
 
 <br>
 
-- 🎨 Themes (Original, AMOLED and more) and a sidebar with colored icons, a **sliding indicator bar** and an option to shrink to icons only
+- 🎨 Themes (**Nothing OS** by default, Original, AMOLED, Vice City...), **Performance mode** on by default and a left sidebar with colored icons, a **sliding indicator bar** and an option to shrink to icons only
 - 📌 **Pin on top** of all windows, app **scale**, tray icon and *minimize to tray*
 - 🔄 **Update check** with a fast pop-up, version label in the corner
-- 🌀 Instant splash screen and smooth scrolling
+- 🌀 Instant splash screen, smooth scrolling, cached hardware info and window size for a faster start, compiled helpers cached as `.dll`
+- ↘️ Easy resize handles (corner + edges) inside the window in both modes
 - 🧵 Heavy work runs in the background, so the window never freezes
 - ✅ Downloads are checked with **SHA-256** and saved in a locked-down folder
+
+</details>
+
+---
+
+## 🆕 What's new in 1.2
+
+<details>
+<summary><b>Changelog since 1.1</b></summary>
+
+<br>
+
+**Home**
+- Flat, lightweight CPU / RAM bars (amber / red when high), compact hardware card
+- Drives shown one at a time with `<` / `>`
+- Hardware info cached on disk and shown instantly on next start
+
+**Windows tab**
+- New toggles: **Optimized Services**, **Fast Shutdown**, **Fast Boot**
+- Included in **RECOMMENDED** (with a skip popup for the toggles) and in the Playbook
+
+**Playbook / QCM**
+- `Applying` window with step counter and smooth percentage, red **Not yet** / green **Let's go** buttons
+- Faster Strict debloat, no hosts-file writes (no Defender alerts), clipboard history kept on
+- Taskbar cleared and Start menu cleaned at the end; QCM "ready" popup
+
+**Uninstall / Downloads / Tools**
+- UWP apps listed again, Paint / Camera / Family in RECOMMENDED, popup to remove Start shortcuts
+- Smoother live download speed
+- Arabic Paste starts silently, generated tool `.exe` files get icons and v1.2 info
+- Genshin skipper and Pastebin no longer added to startup on install
+
+**App**
+- Defaults: left sidebar, Nothing OS theme, Performance mode
+- Easier window resizing in both modes; clear resize arrow in Performance mode
+- **Clean Windows junk** no longer touches app caches
+- Lower RAM use when leaving tabs; faster start (window height + compiled helpers cached)
 
 </details>
 
